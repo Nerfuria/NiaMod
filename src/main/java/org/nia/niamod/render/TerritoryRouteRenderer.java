@@ -81,10 +81,11 @@ public final class TerritoryRouteRenderer {
     ) {
         List<Vector2f> mapPoints = new ArrayList<>(territoryNames.size());
         for (String territoryName : territoryNames) {
-            TerritoryPoi poi = Models.Territory.getTerritoryPoiFromAdvancement(territoryName);
-            if (poi == null) {
+            var info = Models.Territory.getApiTerritoryInfo(territoryName);
+            if (info == null) {
                 return List.of();
             }
+            TerritoryPoi poi = new TerritoryPoi(info);
 
             mapPoints.add(new Vector2f(
                     MapRenderer.getRenderX(poi, event.mapCenterX(), event.centerX(), event.zoomRenderScale()),

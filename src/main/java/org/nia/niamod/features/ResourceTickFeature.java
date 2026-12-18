@@ -3,7 +3,6 @@ package org.nia.niamod.features;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.GuildResource;
-import com.wynntils.services.map.pois.TerritoryPoi;
 import com.wynntils.utils.type.CappedValue;
 import lombok.Getter;
 import org.nia.niamod.eventbus.NiaEventBus;
@@ -43,20 +42,18 @@ public class ResourceTickFeature extends Feature {
     }
 
     private int calcMapTick() {
-        List<TerritoryPoi> territoryPois = Models.Territory.getTerritoryPoisFromAdvancement();
+        List<TerritoryInfo> territories = Models.Territory.getTerritoryNames()
+                .map(Models.Territory::getApiTerritoryInfo).toList();
         List<Integer> mapTicks = new ArrayList<>();
         Instant oneMinuteAgo = Instant.now().minusSeconds(60);
 
-        for (TerritoryPoi poi : territoryPois) {
-            TerritoryInfo territoryInfo = poi.getTerritoryInfo();
-            if (territoryInfo == null)
-                continue;
-            if (poi.getTerritoryProfile().getAcquired().isAfter(oneMinuteAgo))
+        for (TerritoryInfo territoryInfo : territories) {
+            if (territoryInfo == null || territoryInfo.getAcquired() == null || territoryInfo.getAcquired().isAfter(oneMinuteAgo))
                 continue;
             if (territoryInfo.isHeadquarters())
                 continue;
 
-            int emeraldGeneration = territoryInfo.getGeneration(GuildResource.EMERALDS);
+            int emeraldGeneration = territoryInfo.getGeneration(GuildResource.EMERALD);
             if (emeraldGeneration < 250000)
                 continue;
 
@@ -72,7 +69,7 @@ public class ResourceTickFeature extends Feature {
             if (hasResourceProductionBuff)
                 continue;
 
-            CappedValue emeraldStorage = territoryInfo.getStorage(GuildResource.EMERALDS);
+            CappedValue emeraldStorage = territoryInfo.getStorage(GuildResource.EMERALD);
             if (emeraldStorage == null || emeraldStorage.max() < 6000)
                 continue;
             int resourceStorageLevel = TerritoryUtils.getResStorageLevel(territoryInfo);
