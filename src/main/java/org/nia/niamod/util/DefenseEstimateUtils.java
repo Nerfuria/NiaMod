@@ -134,7 +134,7 @@ public class DefenseEstimateUtils {
         }
 
         boolean hasAuraVolley = territoryInfo.getDefences().getLevel() == 3;
-        GuildResource[] resources = {GuildResource.ORE, GuildResource.CROPS, GuildResource.WOOD, GuildResource.FISH};
+        GuildResource[] resources = {GuildResource.ORE, GuildResource.CROP, GuildResource.WOOD, GuildResource.FISH};
         TerritoryUpgrade[] upgrades = {TerritoryUpgrade.DAMAGE, TerritoryUpgrade.ATTACK, TerritoryUpgrade.HEALTH, TerritoryUpgrade.DEFENCE};
         TerritoryUpgrade[] bonuses = {TerritoryUpgrade.TOWER_VOLLEY, TerritoryUpgrade.TOWER_AURA, TerritoryUpgrade.STRONGER_MINIONS, TerritoryUpgrade.TOWER_MULTI_ATTACKS};
         int[] otherCosts = getOtherResourceCosts(territoryName, territoryInfo);
@@ -169,13 +169,13 @@ public class DefenseEstimateUtils {
 
     private static EmeraldProductionUpgrade getMostLikelyEmeraldProductionUpgrade(String territoryName, TerritoryInfo territoryInfo) {
         double treasuryBonus = TerritoryUtils.getTreasuryBonus(territoryName);
-        double modifier = TerritoryUtils.getProductionModifier(territoryName, GuildResource.EMERALDS);
+        double modifier = TerritoryUtils.getProductionModifier(territoryName, GuildResource.EMERALD);
         List<EmeraldProductionUpgrade> options = EMERALD_MODIFIER_MAPPING.get((int) Math.round(modifier / (1.0 + treasuryBonus) * 100));
         if (options == null) {
             return null;
         }
 
-        int baseCrop = getResCost(territoryName, territoryInfo, GuildResource.CROPS);
+        int baseCrop = getResCost(territoryName, territoryInfo, GuildResource.CROP);
         int baseOre = getResCost(territoryName, territoryInfo, GuildResource.ORE);
         EmeraldProductionUpgrade bestOption = null;
         int bestDifference = Integer.MAX_VALUE;

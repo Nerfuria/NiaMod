@@ -50,6 +50,8 @@ public class DefenseEstimatesFeature extends Feature {
     }
 
     private List<String> tooltipLines(TerritoryPoi territoryPoi) {
+        if (!territoryPoi.getTerritoryInfo().hasDetails())
+            return List.of();
         return DefenseEstimateUtils.tooltipLines(
                 territoryPoi.getName(),
                 estimate(territoryPoi.getName(), territoryPoi.getTerritoryInfo()));

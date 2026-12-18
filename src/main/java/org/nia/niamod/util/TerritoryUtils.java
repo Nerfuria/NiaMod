@@ -1,9 +1,6 @@
 package org.nia.niamod.util;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.wynntils.core.components.Models;
-import com.wynntils.core.text.StyledText;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.GuildResourceValues;
@@ -16,7 +13,6 @@ import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.eventbus.Subscribe;
 import org.nia.niamod.managers.FeatureManager;
 import org.nia.niamod.managers.TerritoryBaseManager;
-import org.nia.niamod.mixin.wynntils.TerritoryInfoAccessor;
 import org.nia.niamod.models.events.GuildMapUpdateEvent;
 import org.nia.niamod.models.records.TerritoryCombatStats;
 import org.nia.niamod.models.records.TerritoryInfoDepth;
@@ -65,7 +61,7 @@ public class TerritoryUtils {
 
     public static int getEmeraldStorageLevel(TerritoryInfo territoryInfo) {
         int base = territoryInfo.isHeadquarters() ? 5000 : 3000;
-        CappedValue storage = territoryInfo.getStorage(GuildResource.EMERALDS);
+        CappedValue storage = territoryInfo.getStorage(GuildResource.EMERALD);
         if (storage == null)
             return 0;
 
@@ -102,10 +98,10 @@ public class TerritoryUtils {
     }
 
     public static Optional<String> getHQ(String guild) {
-        List<TerritoryPoi> territories = Models.Territory.getTerritoryPoisFromAdvancement();
+        Collection<TerritoryPoi> territories = Models.Territory.getTerritoryPois();
         for (TerritoryPoi terr : territories) {
             TerritoryInfo info = terr.getTerritoryInfo();
-            if (!guild.equals(info.getGuildName()))
+            if (!guild.equals(info.getGuild()))
                 continue;
             if (info.isHeadquarters())
                 return terr.getName().describeConstable();
@@ -115,17 +111,17 @@ public class TerritoryUtils {
 
     public static int getTerrCount(String guild) {
         int cnt = 0;
-        List<TerritoryPoi> territories = Models.Territory.getTerritoryPoisFromAdvancement();
+        Collection<TerritoryPoi> territories = Models.Territory.getTerritoryPois();
         for (TerritoryPoi terr : territories) {
             TerritoryInfo info = terr.getTerritoryInfo();
-            if (guild.equals(info.getGuildName()))
+            if (guild.equals(info.getGuild()))
                 cnt++;
         }
         return cnt;
     }
 
     public static double getTreasuryBonus(String territoryName) {
-        TerritoryInfo territory = Models.Territory.getTerritoryPoiFromAdvancement(territoryName).getTerritoryInfo();
+        TerritoryInfo territory = territoryInfo(territoryName);
         GuildResourceValues level = territory.getTreasury();
 
         if (level.getLevel() <= 1)
@@ -153,7 +149,7 @@ public class TerritoryUtils {
 
     public static double getProductionModifier(String territoryName, GuildResource resource) {
         int baseProd = TerritoryBaseManager.getTerritory(territoryName).getProduction(resource);
-        TerritoryInfo territoryInfo = Models.Territory.getTerritoryPoiFromAdvancement(territoryName).getTerritoryInfo();
+        TerritoryInfo territoryInfo = territoryInfo(territoryName);
         int currProd = territoryInfo.getGeneration(resource);
         if (baseProd == 0)
             return 0;
@@ -161,8 +157,7 @@ public class TerritoryUtils {
     }
 
     public static TerritoryInfo territoryInfo(String territoryName) {
-        var poi = Models.Territory.getTerritoryPoiFromAdvancement(territoryName);
-        return poi == null ? null : poi.getTerritoryInfo();
+        return Models.Territory.getTerritoryInfoForManagement(territoryName);
     }
 
     public static TerritoryCombatStats estimateStats(Map<TerritoryUpgrade, Integer> upgrades, TerritoryInfo info) {
@@ -200,7 +195,7 @@ public class TerritoryUtils {
     }
 
     private static int ownedConnections(TerritoryInfo info) {
-        String guild = info.getGuildName();
+        String guild = info.getGuild();
         if (guild == null) {
             return 0;
         }
@@ -208,7 +203,7 @@ public class TerritoryUtils {
         int count = 0;
         for (String connection : info.getTradingRoutes()) {
             TerritoryInfo connected = territoryInfo(connection);
-            if (connected != null && guild.equals(connected.getGuildName())) {
+            if (connected != null && guild.equals(connected.getGuild())) {
                 count++;
             }
         }
@@ -216,7 +211,7 @@ public class TerritoryUtils {
     }
 
     private static int ownedExternalConnections(TerritoryInfo info) {
-        String guild = info.getGuildName();
+        String guild = info.getGuild();
         if (guild == null) {
             return 0;
         }
@@ -239,7 +234,7 @@ public class TerritoryUtils {
                     continue;
                 }
 
-                if (guild.equals(connected.getGuildName())) count++;
+                if (guild.equals(connected.getGuild())) count++;
                 queue.addLast(new TerritoryInfoDepth(connected, current.depth() + 1));
             }
         }
@@ -248,8 +243,8 @@ public class TerritoryUtils {
     }
 
     public static Pair<List<String>, List<String>> getResPaths(String territoryName) {
-        TerritoryInfo startTerr = Models.Territory.getTerritoryPoiFromAdvancement(territoryName).getTerritoryInfo();
-        String guild = startTerr.getGuildName();
+        TerritoryInfo startTerr = territoryInfo(territoryName);
+        String guild = startTerr.getGuild();
         if (guild == null)
             return new Pair<>(List.of(), List.of());
         Optional<String> HQName = getHQ(guild);
@@ -290,9 +285,9 @@ public class TerritoryUtils {
         queue.add(new Entry(startTerritoryName, 1.0, 0));
         parents.put(startTerritoryName, startTerritoryName);
 
-        String startGuild = Models.Territory.getTerritoryPoiFromAdvancement(startTerritoryName).getTerritoryInfo().getGuildName();
+        String startGuild = territoryInfo(startTerritoryName).getGuild();
         if (startGuild == null) startGuild = "";
-        String endGuild = Models.Territory.getTerritoryPoiFromAdvancement(endTerritoryName).getTerritoryInfo().getGuildName();
+        String endGuild = territoryInfo(endTerritoryName).getGuild();
         if (endGuild == null) endGuild = "";
         boolean useAllies = Models.Guild.getGuildName().equals(startGuild);
 
@@ -315,8 +310,8 @@ public class TerritoryUtils {
 
                 double connCost = cost;
                 if (cheapest) {
-                    TerritoryInfo connInfo = Models.Territory.getTerritoryPoiFromAdvancement(connName).getTerritoryInfo();
-                    String connGuild = connInfo.getGuildName();
+                    TerritoryInfo connInfo = territoryInfo(connName);
+                    String connGuild = connInfo.getGuild();
                     if (startGuild.equals(connGuild) || endGuild.equals(connGuild)) {
                         // No route tax.
                     } else if (useAllies && Models.Guild.isAllied(connGuild)) {
@@ -344,57 +339,6 @@ public class TerritoryUtils {
         return path.reversed();
     }
 
-    public static TerritoryInfo territoryInfoFromJson(JsonObject json) {
-        JsonObject guild = json.getAsJsonObject("guild");
-
-        TerritoryInfo info = new TerritoryInfo(
-                new String[0],
-                new StyledText[0],
-                json.get("hq").getAsBoolean()
-        );
-
-        TerritoryInfoAccessor accessor = (TerritoryInfoAccessor) info;
-
-        accessor.setGuildName(guild.get("name").getAsString());
-        accessor.setGuildPrefix(guild.get("prefix").getAsString());
-
-        accessor.setTreasury(GuildResourceValues.valueOf(json.get("treasury").getAsString()));
-        accessor.setDefences(GuildResourceValues.valueOf(json.get("defences").getAsString()));
-
-        for (JsonElement element : json.getAsJsonArray("resources")) {
-            JsonObject resource = element.getAsJsonObject();
-
-            String type = resource.get("type").getAsString();
-            int generation = resource.get("generation").getAsInt();
-            int stored = resource.get("stored").getAsInt();
-            int limit = resource.get("limit").getAsInt();
-
-            GuildResource guildResource = switch (type) {
-                case "EMERALD" -> GuildResource.EMERALDS;
-                case "ORE" -> GuildResource.ORE;
-                case "WOOD" -> GuildResource.WOOD;
-                case "FISH" -> GuildResource.FISH;
-                case "CROP" -> GuildResource.CROPS;
-                default -> null;
-            };
-
-            if (guildResource == null) {
-                continue;
-            }
-
-            if (generation > 0)
-                info.getGenerators().put(guildResource, generation);
-
-            info.getStorage().put(guildResource, new CappedValue(stored, limit));
-        }
-
-        for (JsonElement element : json.getAsJsonArray("links")) {
-            info.getTradingRoutes().add(element.getAsString());
-        }
-
-        return info;
-    }
-
     private static class HQDistanceCache {
         private final Map<String, Integer> cache = new HashMap<>();
 
@@ -420,8 +364,8 @@ public class TerritoryUtils {
 
         // Start at HQ and use bfs to find distance to all territories.
         private void computeHQDistances(String territoryName) {
-            TerritoryInfo startTerr = Models.Territory.getTerritoryPoiFromAdvancement(territoryName).getTerritoryInfo();
-            String guild = startTerr.getGuildName();
+            TerritoryInfo startTerr = territoryInfo(territoryName);
+            String guild = startTerr.getGuild();
             if (guild == null)
                 return;
             Optional<String> HQName = getHQ(guild);
@@ -430,7 +374,7 @@ public class TerritoryUtils {
             if (!territoryName.equals(HQName.get()) && cache.containsKey(HQName.get()))
                 return;
 
-            startTerr = Models.Territory.getTerritoryPoiFromAdvancement(HQName.get()).getTerritoryInfo();
+            startTerr = territoryInfo(HQName.get());
             cache.put(HQName.get(), 0);
 
             int cnt = getTerrCount(guild);
@@ -450,8 +394,8 @@ public class TerritoryUtils {
                         continue;
                     checked.add(connName);
 
-                    TerritoryInfo conn = Models.Territory.getTerritoryPoiFromAdvancement(connName).getTerritoryInfo();
-                    if (guild.equals(conn.getGuildName())) {
+                    TerritoryInfo conn = territoryInfo(connName);
+                    if (guild.equals(conn.getGuild())) {
                         cache.put(connName, dist + 1);
                         cnt--;
                         if (cnt == 0)
@@ -496,7 +440,7 @@ public class TerritoryUtils {
                 return;
             }
 
-            TerritoryInfo startTerr = Models.Territory.getTerritoryPoiFromAdvancement(HQName.get()).getTerritoryInfo();
+            TerritoryInfo startTerr = territoryInfo(HQName.get());
             cache.put(HQName.get(), 1);
 
             ArrayDeque<Pair<TerritoryInfo, Integer>> queue = new ArrayDeque<>();
@@ -515,7 +459,7 @@ public class TerritoryUtils {
                         continue;
                     checked.add(connName);
 
-                    TerritoryInfo conn = Models.Territory.getTerritoryPoiFromAdvancement(connName).getTerritoryInfo();
+                    TerritoryInfo conn = territoryInfo(connName);
                     cache.put(connName, time + 1);
                     queue.add(new Pair<>(conn, time + 1));
                 }
