@@ -22,7 +22,7 @@
     "GuiMixin",
     "GuiRendererMixin",
     "HandledScreenMixin",
-    "HeldItemRendererMixin",
+    "FirstPersonHandsAndItemsRendererMixin",
     "InGameHudMixin",
     "PlayerListHudAccessor",
     "wynntils.AbstractMapScreenAccessor",
