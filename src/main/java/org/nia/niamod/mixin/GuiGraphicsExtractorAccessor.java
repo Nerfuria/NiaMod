@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(GuiGraphicsExtractor.class)
-public interface GuiGraphicsAccessor {
+public interface GuiGraphicsExtractorAccessor {
     @Accessor("guiRenderState")
     GuiRenderState niamod$getGuiRenderState();
 }

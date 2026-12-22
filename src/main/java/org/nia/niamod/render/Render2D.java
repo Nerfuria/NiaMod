@@ -17,7 +17,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.nia.niamod.gui.render.*;
-import org.nia.niamod.mixin.GuiGraphicsAccessor;
+import org.nia.niamod.mixin.GuiGraphicsExtractorAccessor;
 import org.joml.Vector2f;
 
 import java.util.List;
@@ -222,7 +222,7 @@ public class Render2D {
     }
 
     public static boolean shaderRoute(GuiGraphicsExtractor g, List<Vector2f> points, TerritoryRouteStyle style, float phase, float spacing) {
-        if (!(g instanceof GuiGraphicsAccessor accessor) || points.size() < 2) {
+        if (!(g instanceof GuiGraphicsExtractorAccessor accessor) || points.size() < 2) {
             return false;
         }
 
@@ -401,7 +401,7 @@ public class Render2D {
                 RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
         );
 
-        if (!(g instanceof GuiGraphicsAccessor accessor)) {
+        if (!(g instanceof GuiGraphicsExtractorAccessor accessor)) {
             return;
         }
 
@@ -444,7 +444,7 @@ public class Render2D {
             int param0,
             int param1
     ) {
-        if (!(g instanceof GuiGraphicsAccessor accessor) || w <= 0 || h <= 0) {
+        if (!(g instanceof GuiGraphicsExtractorAccessor accessor) || w <= 0 || h <= 0) {
             return false;
         }
 
@@ -471,7 +471,7 @@ public class Render2D {
         return true;
     }
 
-    private static ScreenRectangle currentScissorArea(GuiGraphicsAccessor accessor) {
+    private static ScreenRectangle currentScissorArea(GuiGraphicsExtractorAccessor accessor) {
         if (accessor instanceof GuiGraphicsScissorState scissorState) {
             return scissorState.niamod$getCurrentScissorArea();
         }

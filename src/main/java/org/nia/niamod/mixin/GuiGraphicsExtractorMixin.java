@@ -19,7 +19,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 @Mixin(GuiGraphicsExtractor.class)
-public abstract class GuiGraphicsMixin implements GuiGraphicsScissorState {
+public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsScissorState {
     @Unique
     private final Deque<ScreenRectangle> niamod$scissorAreas = new ArrayDeque<>();
 
