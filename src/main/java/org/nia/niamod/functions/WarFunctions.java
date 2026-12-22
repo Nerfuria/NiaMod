@@ -20,8 +20,8 @@ public final class WarFunctions {
             var hq = TerritoryUtils.getHQ(Models.Guild.getGuildName());
             if (hq.isEmpty())
                 return "";
-            var poi = Models.Territory.getTerritoryPoiFromAdvancement(hq.get());
-            return poi.getTerritoryProfile().getReadableRelativeTimeAcquired();
+            var info = Models.Territory.getApiTerritoryInfo(hq.get());
+            return info == null || info.getAcquired() == null ? "" : info.getReadableRelativeTimeAcquired();
         }
     }
 }

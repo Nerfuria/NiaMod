@@ -26,7 +26,6 @@
     "PlayerListHudAccessor",
     "wynntils.GuildMapScreenMixin",
     "wynntils.AbstractMapScreenAccessor",
-    "wynntils.TerritoryInfoAccessor",
     "wynntils.TerritoryModelMixin",
     "wynntils.TerritoryModelAccessor",
     "wynntils.WynntilsModMixin"
