@@ -1,7 +1,7 @@
 package org.nia.niamod.gui.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.state.GuiRenderState;
@@ -285,7 +285,7 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float dt) {
+    public void render(@NotNull GuiGraphicsExtractor g, int mouseX, int mouseY, float dt) {
         ThemeOption currentTheme = NyahConfig.getClickGuiThemeOption();
         if (currentTheme != lastRenderedTheme) {
             rebuildWidgetsAndSections();
@@ -310,7 +310,7 @@ public class ConfigScreen extends Screen {
                 clearPortalSnapshot();
             }
             if (closing && portalSnapshotReady && isAnimationTransitionComplete()) {
-                minecraft.setScreen(parent);
+                minecraft.gui.setScreen(parent);
                 return;
             }
 
@@ -333,7 +333,7 @@ public class ConfigScreen extends Screen {
             }
             animTime = scaleAnim.getValue();
             if (closing && scaleAnim.isFinished()) {
-                minecraft.setScreen(parent);
+                minecraft.gui.setScreen(parent);
                 return;
             }
             if (animTime <= 0) return;
@@ -365,7 +365,7 @@ public class ConfigScreen extends Screen {
         }
     }
 
-    private void renderPanelFrame(GuiGraphics g, int mouseX, int mouseY, float dt, int px, int py, GuiTheme theme) {
+    private void renderPanelFrame(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, int px, int py, GuiTheme theme) {
         Render2D.dropShadow(g, new UiRect(px, py, panelW, panelH), 6, 0x26000000, ROUND);
         Render2D.shaderRoundedRect(g, px, py, panelW, panelH, ROUND, theme.background());
         Render2D.shaderRoundedRect(g, px, py, SIDEBAR_W, panelH, ROUND, theme.secondary());
@@ -387,7 +387,7 @@ public class ConfigScreen extends Screen {
         g.disableScissor();
     }
 
-    public void renderPortalTransition(GuiGraphics g) {
+    public void renderPortalTransition(GuiGraphicsExtractor g) {
         if (portalSnapshot == null || !portalSnapshotReady) {
             return;
         }
@@ -504,7 +504,7 @@ public class ConfigScreen extends Screen {
         }
 
         GuiRenderState snapshotState = new GuiRenderState();
-        GuiGraphics snapshotGraphics = new GuiGraphics(minecraft, snapshotState, width, height);
+        GuiGraphicsExtractor snapshotGraphics = new GuiGraphics(minecraft, snapshotState, width, height);
         GuiTheme theme = getTheme();
 
         portalSeedX = (float) Math.random();
@@ -566,7 +566,7 @@ public class ConfigScreen extends Screen {
         };
     }
 
-    private void renderSidebar(GuiGraphics g, int px, int py, int mx, int my, GuiTheme theme) {
+    private void renderSidebar(GuiGraphicsExtractor g, int px, int py, int mx, int my, GuiTheme theme) {
         g.fill(px + SIDEBAR_W - 1, py + 10, px + SIDEBAR_W, py + panelH - 10, 0x18FFFFFF);
 
         tabBtns.clear();
@@ -608,7 +608,7 @@ public class ConfigScreen extends Screen {
         renderSidebarActionButton(g, "Reset Defaults", buttonX, sidebarActionY(py, 0), buttonW, mx, my, theme);
     }
 
-    private void renderSidebarActionButton(GuiGraphics g, String label, int x, int y, int width, int mouseX, int mouseY, GuiTheme theme) {
+    private void renderSidebarActionButton(GuiGraphicsExtractor g, String label, int x, int y, int width, int mouseX, int mouseY, GuiTheme theme) {
         boolean hovered = insideSidebarAction(x, y, width, mouseX, mouseY);
         int fill = hovered ? Render2D.withAlpha(theme.secondary(), 242) : Render2D.withAlpha(theme.secondary(), 224);
         int border = hovered ? Render2D.withAlpha(0xFFFFFF, 56) : Render2D.withAlpha(0xFFFFFF, 26);
@@ -626,7 +626,7 @@ public class ConfigScreen extends Screen {
         return mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + 24;
     }
 
-    private void renderSearchBar(GuiGraphics g, int x, int y, int mouseX, int mouseY, GuiTheme theme) {
+    private void renderSearchBar(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, GuiTheme theme) {
         UiRect rect = new UiRect(x, y, moduleW, SEARCH_BAR_HEIGHT);
         boolean focused = searchBox.isFocused();
         boolean hovered = mouseX >= rect.x() && mouseX <= rect.right() && mouseY >= rect.y() && mouseY <= rect.bottom();
@@ -649,7 +649,7 @@ public class ConfigScreen extends Screen {
         g.drawString(font, GuiStyle.styled(count), rect.right() - countWidth - 10, rect.y() + 8, 0x96FFFFFF, false);
     }
 
-    private void renderModules(GuiGraphics g, int x, int y, int w, int viewportTop, int viewportBottom, int mx, int my, GuiTheme theme) {
+    private void renderModules(GuiGraphicsExtractor g, int x, int y, int w, int viewportTop, int viewportBottom, int mx, int my, GuiTheme theme) {
         double moduleY = y + scroll;
         int moduleWidth = Math.min(moduleW, w);
         for (SectionComponent component : activeComps) {
@@ -660,7 +660,7 @@ public class ConfigScreen extends Screen {
         }
     }
 
-    private void renderScrollbar(GuiGraphics g, int sx, int sy, int sh, int maxScroll, GuiTheme theme) {
+    private void renderScrollbar(GuiGraphicsExtractor g, int sx, int sy, int sh, int maxScroll, GuiTheme theme) {
         if (maxScroll <= 0) {
             return;
         }
@@ -737,7 +737,7 @@ public class ConfigScreen extends Screen {
         scroll = Math.clamp(scroll, -maxScroll, 0);
     }
 
-    private void renderContentArea(GuiGraphics g, int px, int py, int contentX, int contentW, int mouseX, int mouseY, GuiTheme theme) {
+    private void renderContentArea(GuiGraphicsExtractor g, int px, int py, int contentX, int contentW, int mouseX, int mouseY, GuiTheme theme) {
         if (searchMode) {
             renderSearchBar(g, contentX, py + 10, mouseX, mouseY, theme);
             g.enableScissor(contentX, py + 42, px + panelW - 4, py + panelH - 1);

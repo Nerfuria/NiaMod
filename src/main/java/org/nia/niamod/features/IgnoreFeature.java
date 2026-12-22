@@ -475,7 +475,7 @@ public class IgnoreFeature extends Feature {
             loadGuildPlayersAsync();
         }
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.setScreen(new IgnoreManagerScreen(minecraft.screen, this));
+        minecraft.gui.setScreen(new IgnoreManagerScreen(minecraft.screen, this));
     }
 
     private void queue(List<String> playerNames, IgnoreAction action) {

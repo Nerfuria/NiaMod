@@ -1,10 +1,10 @@
 package org.nia.niamod.gui.render;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -245,8 +245,8 @@ public final class GuiRouteRenderState implements GuiElementRenderState {
     }
 
     @Override
-    public @NotNull RenderPipeline pipeline() {
-        return RenderPipelines.GUI_ROUTE;
+    public @NotNull GuiPipeline pipeline() {
+        return GuiPipelines.GUI_ROUTE;
     }
 
     @Override

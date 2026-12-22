@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.eventbus.Subscribe;
 import org.nia.niamod.features.radiance.WarStateTracker;
@@ -44,7 +44,7 @@ public class RadianceSyncFeature extends Feature {
         overlay.onClientTick(client);
     }
 
-    public void onHudRender(GuiGraphics drawContext, DeltaTracker tickCounter) {
+    public void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
         overlay.onHudRender(drawContext, tickCounter);
     }
 

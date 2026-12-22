@@ -4,7 +4,7 @@ import lombok.experimental.UtilityClass;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.nia.niamod.gui.screen.OverlayManagerScreen;
 import org.nia.niamod.models.render.TextOverlay;
@@ -29,14 +29,14 @@ public class OverlayManager {
     public static void openConfig(List<? extends TextOverlay> overlays) {
         Minecraft minecraft = Minecraft.getInstance();
         List<TextOverlay> selectedOverlays = new ArrayList<>(overlays);
-        minecraft.setScreen(new OverlayManagerScreen(minecraft.screen, selectedOverlays));
+        minecraft.gui.setScreen(new OverlayManagerScreen(minecraft.screen, selectedOverlays));
     }
 
     public static void registerOverlay(TextOverlay overlay) {
         TEXT_OVERLAYS.add(overlay);
     }
 
-    private static void onHudRender(GuiGraphics drawContext, DeltaTracker tickCounter) {
+    private static void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
         if (Minecraft.getInstance().screen instanceof OverlayManagerScreen) {
             return;
         }

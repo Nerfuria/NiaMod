@@ -1,7 +1,7 @@
 package org.nia.niamod.gui.component;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import org.nia.niamod.gui.theme.GuiTheme;
 
@@ -18,7 +18,7 @@ public interface ConfigComponent {
 
     int getHeight();
 
-    void render(GuiGraphics graphics, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity);
+    void render(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity);
 
     default void updateClipVisibility(int clipTop, int clipBottom) {
     }

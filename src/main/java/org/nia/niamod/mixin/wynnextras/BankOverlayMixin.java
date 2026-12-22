@@ -1,7 +1,7 @@
 package org.nia.niamod.mixin.wynnextras;
 
 import julianh06.wynnextras.features.bankoverlay.BankOverlay2;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.models.events.SlotRenderEvent;
@@ -17,12 +17,12 @@ import java.util.Optional;
 public class BankOverlayMixin {
 
     @Inject(method = "renderItemOverlays", at = @At("RETURN"))
-    private static void renderOverlay(GuiGraphics context, ItemStack stack, int x, int y, CallbackInfo ci) {
+    private static void renderOverlay(GuiGraphicsExtractor context, ItemStack stack, int x, int y, CallbackInfo ci) {
         NiaEventBus.dispatch(new SlotRenderEvent(context, stack, x, y));
     }
 
     @Surrogate
-    private static void renderOverlay(GuiGraphics context, ItemStack stack, int x, int y,
+    private static void renderOverlay(GuiGraphicsExtractor context, ItemStack stack, int x, int y,
                                       Optional<?> item, CallbackInfo ci) {
         NiaEventBus.dispatch(new SlotRenderEvent(context, stack, x, y));
     }

@@ -1,7 +1,7 @@
 package org.nia.niamod.gui.component;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.util.FormattedCharSequence;
 import org.nia.niamod.config.setting.ColorSetting;
@@ -98,7 +98,7 @@ public class ColorPickerComponent implements ConfigComponent {
         closedHeight = WrappedText.rowHeight(font, lines, CLOSED_HEIGHT);
     }
 
-    public void render(GuiGraphics g, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity) {
+    public void render(GuiGraphicsExtractor g, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity) {
         syncFromSettingIfIdle();
         updateLabelLayout(font, width);
         int textAlpha = Math.min(220, opacity);
@@ -197,7 +197,7 @@ public class ColorPickerComponent implements ConfigComponent {
         Render2D.shaderRoundedRect(g, markerX - 2, hueY - 1, 4, hueH + 2, 2, Render2D.withAlpha(0xFFFFFF, opacity));
     }
 
-    private void renderSVField(GuiGraphics g, int fx, int fy, int fw, int fh, int opacity) {
+    private void renderSVField(GuiGraphicsExtractor g, int fx, int fy, int fw, int fh, int opacity) {
         g.guiRenderState.submitGuiElement(new GradientQuad(
                 g.pose(),
                 fx,
@@ -209,7 +209,7 @@ public class ColorPickerComponent implements ConfigComponent {
         ));
     }
 
-    private void renderHueBar(GuiGraphics g, int bx, int by, int bw, int bh, int opacity) {
+    private void renderHueBar(GuiGraphicsExtractor g, int bx, int by, int bw, int bh, int opacity) {
         for (int i = 0; i < bw; i++) {
             float h = (float) i / bw * 360.0f;
             int color = Render2D.withAlpha(Render2D.hsvToRgb(h, 1.0f, 1.0f), opacity);

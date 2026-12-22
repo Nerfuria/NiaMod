@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import org.nia.niamod.config.NyahConfig;
@@ -226,7 +226,7 @@ public class RadianceOverlaySync implements TextOverlay {
         }
     }
 
-    public void onHudRender(GuiGraphics drawContext, DeltaTracker tickCounter) {
+    public void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) {
             return;
@@ -326,7 +326,7 @@ public class RadianceOverlaySync implements TextOverlay {
         castPromptUntilMs = 0L;
     }
 
-    private void drawCooldownLine(GuiGraphics drawContext, Minecraft client, int centerX, int y) {
+    private void drawCooldownLine(GuiGraphicsExtractor drawContext, Minecraft client, int centerX, int y) {
         CooldownOverlayLine cooldownLine = getCooldownOverlayLine(client);
         drawCenteredText(drawContext, client, cooldownLine.text(), centerX, y, cooldownLine.color());
     }

@@ -2,7 +2,7 @@ package org.nia.niamod.gui.component;
 
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
 import org.nia.niamod.gui.GuiStyle;
 
@@ -39,7 +39,7 @@ class WrappedText {
         return y + Math.max(0, (rowHeight - textHeight) / 2);
     }
 
-    static void draw(GuiGraphics g, Font font, List<FormattedCharSequence> lines, int x, int y, int color) {
+    static void draw(GuiGraphicsExtractor g, Font font, List<FormattedCharSequence> lines, int x, int y, int color) {
         int lineY = y;
         for (FormattedCharSequence line : lines) {
             g.drawString(font, line, x, lineY, color, false);

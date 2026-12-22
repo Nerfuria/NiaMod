@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
 import org.nia.niamod.config.setting.ChoiceSetting;
 import org.nia.niamod.gui.GuiStyle;
@@ -43,7 +43,7 @@ public class ChoiceComponent implements ConfigComponent {
         height = WrappedText.rowHeight(font, lines, HEIGHT);
     }
 
-    public void render(GuiGraphics g, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity) {
+    public void render(GuiGraphicsExtractor g, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity) {
         updateLabelLayout(font, width);
         lastFont = font;
         int textAlpha = Math.min(220, opacity);

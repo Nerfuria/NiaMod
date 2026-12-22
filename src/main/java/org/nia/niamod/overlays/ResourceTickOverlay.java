@@ -3,7 +3,7 @@ package org.nia.niamod.overlays;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.models.render.TextOverlay;
 
@@ -19,7 +19,7 @@ public class ResourceTickOverlay implements TextOverlay {
     }
 
     @Override
-    public void onHudRender(GuiGraphics drawContext, DeltaTracker tickCounter) {
+    public void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
         drawCenteredText(drawContext, Minecraft.getInstance(), timeUntilResourceTick.getAsInt() + "s", 0, 0, 0xFFFFFFFF);
     }
 

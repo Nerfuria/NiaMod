@@ -2,15 +2,15 @@ package org.nia.niamod.models.render;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public interface TextOverlay {
 
     String defaultValue();
 
-    void onHudRender(GuiGraphics drawContext, DeltaTracker tickCounter);
+    void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter);
 
-    default void drawCenteredText(GuiGraphics drawContext, Minecraft client, String text, int x, int y, int color) {
+    default void drawCenteredText(GuiGraphicsExtractor drawContext, Minecraft client, String text, int x, int y, int color) {
         drawContext.drawString(client.font, text, x - client.font.width(text) / 2, y - client.font.lineHeight / 2, color, true);
     }
 

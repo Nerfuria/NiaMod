@@ -2,7 +2,7 @@ package org.nia.niamod.render;
 
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.render.FontRenderer;
@@ -11,10 +11,11 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.nia.niamod.gui.render.*;
 import org.nia.niamod.mixin.GuiGraphicsAccessor;
 import org.joml.Vector2f;
@@ -24,7 +25,7 @@ import java.util.List;
 @UtilityClass
 public class Render2D {
 
-    public static void tooltipLine(GuiGraphics guiGraphics, int xOffset, LocalFloatRef renderYOffset, String text) {
+    public static void tooltipLine(GuiGraphicsExtractor guiGraphics, int xOffset, LocalFloatRef renderYOffset, String text) {
         renderYOffset.set(renderYOffset.get() + 10.0F);
         FontRenderer.getInstance()
                 .renderText(
@@ -38,35 +39,35 @@ public class Render2D {
                         TextShadow.OUTLINE);
     }
 
-    public static void fill(GuiGraphics g, UiRect rect, int color) {
+    public static void fill(GuiGraphicsExtractor g, UiRect rect, int color) {
         g.fill(rect.x(), rect.y(), rect.right(), rect.bottom(), color);
     }
 
-    public static void surface(GuiGraphics g, UiRect rect, int fillColor, int borderColor) {
+    public static void surface(GuiGraphicsExtractor g, UiRect rect, int fillColor, int borderColor) {
         fill(g, rect, fillColor);
         outline(g, rect, borderColor);
     }
 
-    public static void outline(GuiGraphics g, UiRect rect, int color) {
+    public static void outline(GuiGraphicsExtractor g, UiRect rect, int color) {
         g.fill(rect.x(), rect.y(), rect.right(), rect.y() + 1, color);
         g.fill(rect.x(), rect.bottom() - 1, rect.right(), rect.bottom(), color);
         g.fill(rect.x(), rect.y() + 1, rect.x() + 1, rect.bottom() - 1, color);
         g.fill(rect.right() - 1, rect.y() + 1, rect.right(), rect.bottom() - 1, color);
     }
 
-    public static void horizontalLine(GuiGraphics g, int x, int y, int width, int color) {
+    public static void horizontalLine(GuiGraphicsExtractor g, int x, int y, int width, int color) {
         g.fill(x, y, x + width, y + 1, color);
     }
 
-    public static void verticalLine(GuiGraphics g, int x, int y, int height, int color) {
+    public static void verticalLine(GuiGraphicsExtractor g, int x, int y, int height, int color) {
         g.fill(x, y, x + 1, y + height, color);
     }
 
-    public static void accentStrip(GuiGraphics g, UiRect rect, int color, int width) {
+    public static void accentStrip(GuiGraphicsExtractor g, UiRect rect, int color, int width) {
         g.fill(rect.x(), rect.y(), rect.x() + width, rect.bottom(), color);
     }
 
-    public static void toggle(GuiGraphics g, UiRect rect, boolean enabled, int onColor, int offColor, int knobColor) {
+    public static void toggle(GuiGraphicsExtractor g, UiRect rect, boolean enabled, int onColor, int offColor, int knobColor) {
         int radius = Math.min(rect.height() / 2, 6);
         roundedRect(g, rect.x(), rect.y(), rect.width(), rect.height(), radius, enabled ? onColor : offColor);
 
@@ -76,13 +77,13 @@ public class Render2D {
         roundedRect(g, knobX, knobY, knobSize, knobSize, Math.max(3, knobSize / 2), knobColor);
     }
 
-    public static void pill(GuiGraphics g, Font font, UiRect rect, String label, int fillColor, int textColor) {
+    public static void pill(GuiGraphicsExtractor g, Font font, UiRect rect, String label, int fillColor, int textColor) {
         fill(g, rect, fillColor);
         int textWidth = font.width(label);
-        g.drawString(font, label, rect.x() + (rect.width() - textWidth) / 2, rect.y() + 4, textColor, false);
+        g.text(font, label, rect.x() + (rect.width() - textWidth) / 2, rect.y() + 4, textColor, false);
     }
 
-    public static void roundedRect(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+    public static void roundedRect(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int color) {
         if (w <= 0 || h <= 0) return;
         if (radius <= 0) {
             g.fill(x, y, x + w, y + h, color);
@@ -102,12 +103,12 @@ public class Render2D {
         }
     }
 
-    public static void circle(GuiGraphics g, int cx, int cy, int diameter, int color) {
+    public static void circle(GuiGraphicsExtractor g, int cx, int cy, int diameter, int color) {
         int r = diameter / 2;
         roundedRect(g, cx - r, cy - r, diameter, diameter, r, color);
     }
 
-    public static void dropShadow(GuiGraphics g, int x, int y, int w, int h, int loops, int opacity, int edgeRadius) {
+    public static void dropShadow(GuiGraphicsExtractor g, int x, int y, int w, int h, int loops, int opacity, int edgeRadius) {
         for (int i = 0; i <= loops; i++) {
             float alpha = Math.max(0.5f, (opacity - i * 1.2f) / 5.5f);
             int a = Math.clamp(Math.round(alpha), 0, 255);
@@ -118,7 +119,7 @@ public class Render2D {
         }
     }
 
-    public static void dropShadow(GuiGraphics g, UiRect rect, int layers, int baseColor, int radius) {
+    public static void dropShadow(GuiGraphicsExtractor g, UiRect rect, int layers, int baseColor, int radius) {
         int baseAlpha = (baseColor >>> 24) & 0xFF;
         for (int i = layers; i >= 1; i--) {
             float strength = (layers - i + 1) / (float) (layers + 2);
@@ -136,7 +137,7 @@ public class Render2D {
         }
     }
 
-    public static void horizontalGradient(GuiGraphics g, int x, int y, int w, int h, int colorLeft, int colorRight) {
+    public static void horizontalGradient(GuiGraphicsExtractor g, int x, int y, int w, int h, int colorLeft, int colorRight) {
         int aL = (colorLeft >>> 24) & 0xFF, rL = (colorLeft >> 16) & 0xFF, gL = (colorLeft >> 8) & 0xFF, bL = colorLeft & 0xFF;
         int aR = (colorRight >>> 24) & 0xFF, rR = (colorRight >> 16) & 0xFF, gR = (colorRight >> 8) & 0xFF, bR = colorRight & 0xFF;
 
@@ -151,7 +152,7 @@ public class Render2D {
         }
     }
 
-    public static void slider(GuiGraphics g, UiRect track, float progress, int trackColor, int filledColor, int grabberColor) {
+    public static void slider(GuiGraphicsExtractor g, UiRect track, float progress, int trackColor, int filledColor, int grabberColor) {
         g.fill(track.x(), track.y(), track.right(), track.bottom(), trackColor);
         int filledWidth = Math.round(track.width() * progress);
         if (filledWidth > 0) {
@@ -161,7 +162,7 @@ public class Render2D {
         g.fill(grabX, track.y() - 2, grabX + 6, track.bottom() + 2, grabberColor);
     }
 
-    public static void glow(GuiGraphics g, UiRect rect, int color, int spread) {
+    public static void glow(GuiGraphicsExtractor g, UiRect rect, int color, int spread) {
         int alpha = ((color >>> 24) & 0xFF) / 3;
         int glowColor = (alpha << 24) | (color & 0x00FFFFFF);
         UiRect expanded = new UiRect(rect.x() - spread, rect.y() - spread,
@@ -169,7 +170,7 @@ public class Render2D {
         fill(g, expanded, glowColor);
     }
 
-    public static void softGlow(GuiGraphics g, UiRect rect, int layers, int color, int radius) {
+    public static void softGlow(GuiGraphicsExtractor g, UiRect rect, int layers, int color, int radius) {
         int baseAlpha = (color >>> 24) & 0xFF;
         for (int i = layers; i >= 1; i--) {
             int alpha = Math.max(0, Math.round(baseAlpha * (i / (float) (layers + 1))));
@@ -214,13 +215,13 @@ public class Render2D {
                 | Math.round(aB + (bB - aB) * t);
     }
 
-    public static void shaderRoundedRect(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
-        if (!submitGuiShaderRect(g, RenderPipelines.GUI_ROUNDED_RECT, x, y, w, h, color, radius, 0)) {
+    public static void shaderRoundedRect(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int color) {
+        if (!submitGuiShaderRect(g, GuiPipelines.GUI_ROUNDED_RECT, x, y, w, h, color, radius, 0)) {
             roundedRect(g, x, y, w, h, radius, color);
         }
     }
 
-    public static boolean shaderRoute(GuiGraphics g, List<Vector2f> points, TerritoryRouteStyle style, float phase, float spacing) {
+    public static boolean shaderRoute(GuiGraphicsExtractor g, List<Vector2f> points, TerritoryRouteStyle style, float phase, float spacing) {
         if (!(g instanceof GuiGraphicsAccessor accessor) || points.size() < 2) {
             return false;
         }
@@ -230,7 +231,7 @@ public class Render2D {
             return false;
         }
 
-        renderState.submitGuiElement(new GuiRouteRenderState(
+        renderState.addGuiElement(new GuiRouteRenderState(
                 g.pose(),
                 points,
                 style,
@@ -243,7 +244,7 @@ public class Render2D {
         return true;
     }
 
-    public static void shaderRoundedSurface(GuiGraphics g, int x, int y, int w, int h, int radius, int fillColor, int borderColor) {
+    public static void shaderRoundedSurface(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int fillColor, int borderColor) {
         if (w <= 0 || h <= 0) {
             return;
         }
@@ -260,17 +261,17 @@ public class Render2D {
         shaderRoundedRect(g, x, y, w, h, radius, fillColor);
     }
 
-    public static void shaderPortalOverlay(GuiGraphics g, int x, int y, int w, int h, int color, float progress) {
+    public static void shaderPortalOverlay(GuiGraphicsExtractor g, int x, int y, int w, int h, int color, float progress) {
         int encodedProgress = Math.clamp(Math.round(progress * 1000.0f), 0, 1000);
         int time = (int) ((System.currentTimeMillis() / 4L) % 60000L);
-        if (!submitGuiShaderRect(g, RenderPipelines.GUI_PORTAL_OVERLAY, x, y, w, h, color, encodedProgress, time)) {
+        if (!submitGuiShaderRect(g, GuiPipelines.GUI_PORTAL_OVERLAY, x, y, w, h, color, encodedProgress, time)) {
             int alpha = Math.clamp(Math.round(((color >>> 24) & 0xFF) * progress), 0, 255);
             roundedRect(g, x, y, w, h, Math.max(6, Math.min(w, h) / 5), withAlpha(color, alpha));
         }
     }
 
     public static void shaderPortalCapture(
-            GuiGraphics g,
+            GuiGraphicsExtractor g,
             RenderTarget snapshot,
             int x,
             int y,
@@ -287,7 +288,7 @@ public class Render2D {
     ) {
         shaderWindowCapture(
                 g,
-                RenderPipelines.GUI_PORTAL_CAPTURE,
+                GuiPipelines.GUI_PORTAL_CAPTURE,
                 snapshot,
                 x,
                 y,
@@ -305,7 +306,7 @@ public class Render2D {
     }
 
     public static void shaderIncinerateCapture(
-            GuiGraphics g,
+            GuiGraphicsExtractor g,
             RenderTarget snapshot,
             int x,
             int y,
@@ -322,7 +323,7 @@ public class Render2D {
     ) {
         shaderWindowCapture(
                 g,
-                RenderPipelines.GUI_INCINERATE_CAPTURE,
+                GuiPipelines.GUI_INCINERATE_CAPTURE,
                 snapshot,
                 x,
                 y,
@@ -340,7 +341,7 @@ public class Render2D {
     }
 
     public static void shaderMushroomCapture(
-            GuiGraphics g,
+            GuiGraphicsExtractor g,
             RenderTarget snapshot,
             int x,
             int y,
@@ -357,7 +358,7 @@ public class Render2D {
     ) {
         shaderWindowCapture(
                 g,
-                RenderPipelines.GUI_MUSHROOM_CAPTURE,
+                GuiPipelines.GUI_MUSHROOM_CAPTURE,
                 snapshot,
                 x,
                 y,
@@ -375,8 +376,8 @@ public class Render2D {
     }
 
     private static void shaderWindowCapture(
-            GuiGraphics g,
-            com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
+            GuiGraphicsExtractor g,
+            GuiPipeline pipeline,
             RenderTarget snapshot,
             int x,
             int y,
@@ -410,7 +411,7 @@ public class Render2D {
         }
         ScreenRectangle scissorArea = currentScissorArea(accessor);
 
-        renderState.submitGuiElement(new GuiPortalRectRenderState(
+        renderState.addGuiElement(new GuiPortalRectRenderState(
                 pipeline,
                 textureSetup,
                 g.pose(),
@@ -433,8 +434,8 @@ public class Render2D {
     }
 
     private static boolean submitGuiShaderRect(
-            GuiGraphics g,
-            com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
+            GuiGraphicsExtractor g,
+            GuiPipeline pipeline,
             int x,
             int y,
             int w,
@@ -453,7 +454,7 @@ public class Render2D {
         }
         ScreenRectangle scissorArea = currentScissorArea(accessor);
 
-        renderState.submitGuiElement(new GuiShaderRectRenderState(
+        renderState.addGuiElement(new GuiShaderRectRenderState(
                 pipeline,
                 g.pose(),
                 x,

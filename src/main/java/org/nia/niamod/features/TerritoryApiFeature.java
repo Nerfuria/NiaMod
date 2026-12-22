@@ -61,7 +61,7 @@ public class TerritoryApiFeature extends Feature {
             TerritoryProfile territoryProfile = territoryProfileGson.fromJson(territoryObject, TerritoryProfile.class);
             tempProfileMap.put(entry.getKey(), territoryProfile);
 
-            TerritoryInfo territoryInfo = TerritoryUtils.territoryInfoFromJson(entry.getValue().getAsJsonObject());
+            TerritoryInfo territoryInfo = TerritoryUtils.territoryInfoFromJson(entry.getKey(), entry.getValue().getAsJsonObject());
             tempInfoMap.put(entry.getKey(), territoryInfo);
         }
 

@@ -16,7 +16,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -161,7 +161,7 @@ public class ConsuTextFeature extends Feature {
         refreshMenu(minecraft.player.containerMenu, refreshed);
     }
 
-    public static void renderFloatingLabel(GuiGraphics context, ItemStack stack, int itemX, int itemY) {
+    public static void renderFloatingLabel(GuiGraphicsExtractor context, ItemStack stack, int itemX, int itemY) {
         if (NyahConfig.getData().isConsuTextFeatureEnabled()) {
             renderLabel(context, stack, itemX, itemY);
         }
@@ -408,7 +408,7 @@ public class ConsuTextFeature extends Feature {
         return new StoredMetadata(tag.getStringOr(LABEL_DATA_KEY, ""), identifier(tag.getStringOr(MODEL_FLAG, "")));
     }
 
-    private static void renderLabel(GuiGraphics context, ItemStack stack, int itemX, int itemY) {
+    private static void renderLabel(GuiGraphicsExtractor context, ItemStack stack, int itemX, int itemY) {
         String label = storedMetadata(stack).label();
         if (label.isBlank() && stack != null && !stack.isEmpty() && !statLabels().isEmpty()) {
             label = detect(stack).map(DetectedConsumable::text).orElse("");

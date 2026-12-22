@@ -3,7 +3,7 @@ package org.nia.niamod.gui.component;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.util.FormattedCharSequence;
 import org.nia.niamod.config.setting.*;
@@ -96,7 +96,7 @@ public class SectionComponent {
         headerToggleAnim = section.hasToggle() && section.isEnabled() ? 1 : 0;
     }
 
-    public void render(GuiGraphics g, Font font, int mouseX, int mouseY, GuiTheme theme) {
+    public void render(GuiGraphicsExtractor g, Font font, int mouseX, int mouseY, GuiTheme theme) {
         headerHeight = calculateHeaderHeight(font);
         updateChildLayouts(font);
         float expandedHeight = calculateExpandedHeight();
@@ -159,7 +159,7 @@ public class SectionComponent {
         }
     }
 
-    private void renderHeaderText(GuiGraphics g, Font font, int nameColor) {
+    private void renderHeaderText(GuiGraphicsExtractor g, Font font, int nameColor) {
         int textX = x + HEADER_TEXT_X;
         int textWidth = headerTextWidth();
         int textY = y + HEADER_TOP_PADDING;

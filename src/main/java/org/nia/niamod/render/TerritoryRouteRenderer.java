@@ -5,7 +5,7 @@ import com.wynntils.services.map.pois.TerritoryPoi;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Vector2f;
 import org.nia.niamod.models.events.HoveredTerritoryInfoRenderEvent;
 
@@ -220,7 +220,7 @@ public final class TerritoryRouteRenderer {
     }
 
     private void renderFallback(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             List<Vector2f> points,
             TerritoryRouteStyle style
     ) {

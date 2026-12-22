@@ -1,6 +1,6 @@
 package org.nia.niamod.gui.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -78,11 +78,11 @@ public class OverlayManagerScreen extends Screen {
             restoreOriginalValues();
         }
         draggingOverlay = null;
-        this.minecraft.setScreen(parent);
+        this.minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void render(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         GuiTheme theme = theme();
 
         for (TextOverlay overlay : overlays) {
@@ -190,7 +190,7 @@ public class OverlayManagerScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
-    private void renderPreview(GuiGraphics context, TextOverlay overlay, int mouseX, int mouseY) {
+    private void renderPreview(GuiGraphicsExtractor context, TextOverlay overlay, int mouseX, int mouseY) {
         GuiTheme theme = theme();
 
         OverlayPreviewBounds bounds = getPreviewBounds(overlay);
@@ -227,13 +227,13 @@ public class OverlayManagerScreen extends Screen {
         context.pose().popMatrix();
     }
 
-    private void drawCenteredLine(GuiGraphics context, String text, int centerX, int y, int color) {
+    private void drawCenteredLine(GuiGraphicsExtractor context, String text, int centerX, int y, int color) {
         Component styledText = GuiStyle.styled(text);
         int width = this.font.width(styledText);
         context.drawString(this.font, styledText, centerX - width / 2, y - this.font.lineHeight / 2, color, false);
     }
 
-    private void drawCenteredText(GuiGraphics context, String text, int y, int color) {
+    private void drawCenteredText(GuiGraphicsExtractor context, String text, int y, int color) {
         Component styledText = GuiStyle.styled(text);
         int textWidth = this.font.width(styledText);
         context.drawString(this.font, styledText, (this.width - textWidth) / 2, y, color, false);
@@ -300,7 +300,7 @@ public class OverlayManagerScreen extends Screen {
         overlay.setScale(clamp(overlay.getScale() + delta, MIN_SCALE, MAX_SCALE));
     }
 
-    private void drawOutline(GuiGraphics context, OverlayPreviewBounds bounds, int color) {
+    private void drawOutline(GuiGraphicsExtractor context, OverlayPreviewBounds bounds, int color) {
         context.fill(bounds.left(), bounds.top(), bounds.right(), bounds.top() + 1, color);
         context.fill(bounds.left(), bounds.bottom() - 1, bounds.right(), bounds.bottom(), color);
         context.fill(bounds.left(), bounds.top(), bounds.left() + 1, bounds.bottom(), color);

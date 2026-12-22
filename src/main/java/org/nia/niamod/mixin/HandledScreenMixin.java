@@ -1,6 +1,6 @@
 package org.nia.niamod.mixin;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -21,27 +21,45 @@ public class HandledScreenMixin {
     @Final
     protected AbstractContainerMenu menu;
 
-    @Shadow
-    private ItemStack draggingItem;
-
-    @Inject(method = "renderSlot", at = @At("RETURN"))
-    public void renderSlot(GuiGraphics context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        NiaEventBus.dispatch(new SlotRenderEvent(context, slot.getItem(), slot.x, slot.y));
+    @Inject(method = "extractSlots", at = @At("RETURN"))
+    private void niamod$renderSlots(
+            GuiGraphicsExtractor graphics,
+            CallbackInfo ci
+    ) {
+        for (Slot slot : menu.slots) {
+            NiaEventBus.dispatch(new SlotRenderEvent(
+                    graphics,
+                    slot.getItem(),
+                    slot.x,
+                    slot.y
+            ));
+        }
     }
 
-    @Inject(method = "renderCarriedItem", at = @At("HEAD"))
-    public void refreshCarriedConsumable(GuiGraphics context, int mouseX, int mouseY, CallbackInfo ci) {
-        ConsuTextFeature.updateConsumableMetadata(carriedStack());
+    @Inject(method = "extractCarriedItem", at = @At("HEAD"))
+    private void niamod$refreshCarriedConsumable(
+            GuiGraphicsExtractor graphics,
+            CallbackInfo ci
+    ) {
+        ConsuTextFeature.updateConsumableMetadata(menu.getCarried());
     }
 
-    @Inject(method = "renderCarriedItem", at = @At("RETURN"))
-    public void renderCarriedConsumableLabel(GuiGraphics context, int mouseX, int mouseY, CallbackInfo ci) {
-        ItemStack stack = carriedStack();
-        int yOffset = draggingItem.isEmpty() ? 8 : 16;
-        ConsuTextFeature.renderFloatingLabel(context, stack, mouseX - 8, mouseY - yOffset);
-    }
+    @Inject(method = "extractCarriedItem", at = @At("RETURN"))
+    private void niamod$renderCarriedConsumableLabel(
+            GuiGraphicsExtractor graphics,
+            CallbackInfo ci
+    ) {
+        ItemStack stack = menu.getCarried();
 
-    private ItemStack carriedStack() {
-        return draggingItem.isEmpty() ? menu.getCarried() : draggingItem;
+        if (stack.isEmpty()) {
+            return;
+        }
+
+        ConsuTextFeature.renderFloatingLabel(
+                graphics,
+                stack,
+                (int) graphics.mouseX() - 8,
+                (int) graphics.mouseY() - 8
+        );
     }
 }

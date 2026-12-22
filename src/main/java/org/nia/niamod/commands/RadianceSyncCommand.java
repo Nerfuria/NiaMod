@@ -5,16 +5,17 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import lombok.experimental.UtilityClass;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.Component;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.managers.FeatureManager;
 import org.nia.niamod.overlays.RadianceOverlaySync;
 
+import java.util.List;
 import java.util.Locale;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 @UtilityClass
 public class RadianceSyncCommand {
@@ -26,15 +27,19 @@ public class RadianceSyncCommand {
                 .then(literal("aspect")
                         .executes(ctx -> cycleAspectTier(ctx.getSource()))
                         .then(argument("tier", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                        new String[]{"none", "t1", "t2", "t3"}, builder))
+                                .suggests((ctx, builder) -> (new SuggestLiteralString(
+                                            List.of("none", "t1", "t2", "t3")
+                                        ).generate(ctx, builder))
+                                )
                                 .executes(ctx -> setAspectTier(
                                         ctx.getSource(),
                                         StringArgumentType.getString(ctx, "tier")))))
                 .then(literal("requirewar")
                         .then(argument("value", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                        new String[]{"on", "off"}, builder))
+                                .suggests((ctx, builder) -> (new SuggestLiteralString(
+                                                List.of("on", "off")
+                                        ).generate(ctx, builder))
+                                )
                                 .executes(ctx -> setRequireWar(
                                         ctx.getSource(),
                                         StringArgumentType.getString(ctx, "value")))))
@@ -47,7 +52,7 @@ public class RadianceSyncCommand {
 
     private static int openConfig(FabricClientCommandSource source) {
         Minecraft client = Minecraft.getInstance();
-        client.submit(() -> client.setScreen(NyahConfig.getConfigScreen(client.screen)));
+        client.submit(() -> client.gui.setScreen(NyahConfig.getConfigScreen(client.gui.screen())));
         return 1;
     }
 

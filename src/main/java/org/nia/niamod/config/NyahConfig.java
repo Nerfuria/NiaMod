@@ -36,7 +36,7 @@ public class NyahConfig {
         KeybindManager.registerKeybinding(
                 "Open NiaMod Click GUI",
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
-                () -> minecraft().setScreen(getConfigScreen())
+                () -> minecraft().gui.setScreen(getConfigScreen())
         );
     }
 

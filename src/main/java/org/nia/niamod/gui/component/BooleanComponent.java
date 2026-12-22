@@ -3,7 +3,7 @@ package org.nia.niamod.gui.component;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
 import org.nia.niamod.config.setting.BooleanSetting;
 import org.nia.niamod.gui.theme.GuiTheme;
@@ -48,7 +48,7 @@ public class BooleanComponent implements ConfigComponent {
                 && mouseY <= switchY + SWITCH_HEIGHT;
     }
 
-    public static void renderToggle(GuiGraphics g, GuiTheme theme, int switchX, int switchY, float animAmount, int opacity) {
+    public static void renderToggle(GuiGraphicsExtractor g, GuiTheme theme, int switchX, int switchY, float animAmount, int opacity) {
         int trackColor = Render2D.withAlpha(theme.secondary(), Math.min(240, opacity));
         int onColor = Render2D.withAlpha(theme.accentColor(), Math.min(255, opacity));
         int currentColor = Render2D.lerpColor(trackColor, onColor, animAmount);
@@ -85,7 +85,7 @@ public class BooleanComponent implements ConfigComponent {
         height = WrappedText.rowHeight(font, lines, HEIGHT);
     }
 
-    public void render(GuiGraphics g, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity) {
+    public void render(GuiGraphicsExtractor g, Font font, int mouseX, int mouseY, GuiTheme theme, int opacity) {
         updateLabelLayout(font, width);
         int centerY = y + height / 2;
         boolean active = Boolean.TRUE.equals(setting.get());

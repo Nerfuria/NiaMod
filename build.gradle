@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.15.4'
+    id "net.fabricmc.fabric-loom" version "${loom_version}"
 }
 
 version = project.mod_version
@@ -22,16 +22,15 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:1.2.2")
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    runtimeOnly("me.djtheredstoner:DevAuth-fabric:1.2.2")
     compileOnly "org.projectlombok:lombok:${project.lombok_version}"
     annotationProcessor "org.projectlombok:lombok:${project.lombok_version}"
 
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    modImplementation "maven.modrinth:wynntils:v${project.wynntils_version}-fabric"
-    modCompileOnly  "maven.modrinth:wynnextras:${project.wynnextras_version}"
-    modImplementation("com.terraformersmc:modmenu:${project.modmenu_version}")
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "maven.modrinth:wynntils:v${project.wynntils_version}-fabric"
+    compileOnly  "maven.modrinth:wynnextras:${project.wynnextras_version}"
+    implementation("com.terraformersmc:modmenu:${project.modmenu_version}")
     }
 
 processResources {
@@ -50,7 +49,7 @@ processResources {
     }
 }
 
-def targetJavaVersion = 21
+def targetJavaVersion = 25
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = "UTF-8"
     if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {

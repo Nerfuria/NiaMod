@@ -7,7 +7,7 @@ import org.nia.niamod.commands.NiamodCommand;
 import org.nia.niamod.commands.ProfessionBombShareCommand;
 import org.nia.niamod.commands.RadianceSyncCommand;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 @UtilityClass
 public class CommandManager {

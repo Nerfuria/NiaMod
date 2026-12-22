@@ -9,6 +9,7 @@ import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.GuildResourceValues;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
 import com.wynntils.services.map.pois.TerritoryPoi;
+import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import lombok.experimental.UtilityClass;
@@ -344,10 +345,11 @@ public class TerritoryUtils {
         return path.reversed();
     }
 
-    public static TerritoryInfo territoryInfoFromJson(JsonObject json) {
+    public static TerritoryInfo territoryInfoFromJson(String name, JsonObject json) {
         JsonObject guild = json.getAsJsonObject("guild");
 
         TerritoryInfo info = new TerritoryInfo(
+                name,
                 new String[0],
                 new StyledText[0],
                 json.get("hq").getAsBoolean()
@@ -355,8 +357,11 @@ public class TerritoryUtils {
 
         TerritoryInfoAccessor accessor = (TerritoryInfoAccessor) info;
 
-        accessor.setGuildName(guild.get("name").getAsString());
-        accessor.setGuildPrefix(guild.get("prefix").getAsString());
+        accessor.setGuildInfo(new TerritoryInfo.GuildInfo(
+                guild.get("name").getAsString(),
+                guild.get("prefix").getAsString(),
+                Optional.empty()
+        ));
 
         accessor.setTreasury(GuildResourceValues.valueOf(json.get("treasury").getAsString()));
         accessor.setDefences(GuildResourceValues.valueOf(json.get("defences").getAsString()));

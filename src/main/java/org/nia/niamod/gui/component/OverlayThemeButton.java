@@ -2,7 +2,7 @@ package org.nia.niamod.gui.component;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
@@ -28,7 +28,7 @@ public class OverlayThemeButton extends AbstractButton {
     }
 
     @Override
-    public void renderContents(@NotNull GuiGraphics context, int mouseX, int mouseY, float partialTick) {
+    public void renderContents(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
         GuiTheme theme = GuiStyle.configuredTheme();
         boolean hovered = isHoveredOrFocused();
         int fill = hovered ? Render2D.withAlpha(theme.secondary(), 242) : Render2D.withAlpha(theme.secondary(), 224);

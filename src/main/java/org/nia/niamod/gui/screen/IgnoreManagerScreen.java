@@ -1,6 +1,6 @@
 package org.nia.niamod.gui.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -67,7 +67,7 @@ public class IgnoreManagerScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float delta) {
+    public void render(@NotNull GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         GuiTheme theme = GuiStyle.configuredTheme();
         reloadIfNeeded();
         updateScroll();
@@ -85,7 +85,7 @@ public class IgnoreManagerScreen extends Screen {
         drawStarTooltip(g, mouseX, mouseY, theme);
     }
 
-    private void drawTopBar(GuiGraphics g, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawTopBar(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
         float titleScale = 1.35f;
         Component title = GuiStyle.styled("Ignore Manager");
         int titleW = Math.round(font.width(title) * titleScale);
@@ -97,7 +97,7 @@ public class IgnoreManagerScreen extends Screen {
         drawSearch(g, mouseX, mouseY, theme);
     }
 
-    private void drawUnignoreAll(GuiGraphics g, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawUnignoreAll(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
         UiRect button = unignoreBounds();
         boolean active = feature.hasIgnoredPlayers();
         boolean hovered = active && inside(button, mouseX, mouseY);
@@ -113,7 +113,7 @@ public class IgnoreManagerScreen extends Screen {
         g.drawString(font, GuiStyle.styled(label), button.x() + (button.width() - labelW) / 2, labelY, textColor, false);
     }
 
-    private void drawSearch(GuiGraphics g, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawSearch(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
         UiRect search = searchBounds();
         boolean hovered = inside(search, mouseX, mouseY);
         int fill = searchBox.isFocused()
@@ -128,7 +128,7 @@ public class IgnoreManagerScreen extends Screen {
         searchBox.setEditable(true);
     }
 
-    private void drawPlayers(GuiGraphics g, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawPlayers(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
         int top = listTop();
         int bottom = layout.listBottom();
         UiRect list = layout.listBounds();
@@ -143,7 +143,7 @@ public class IgnoreManagerScreen extends Screen {
         g.disableScissor();
     }
 
-    private void drawPlayer(GuiGraphics g, IgnorePlayerEntry player, UiRect bounds, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawPlayer(GuiGraphicsExtractor g, IgnorePlayerEntry player, UiRect bounds, int mouseX, int mouseY, GuiTheme theme) {
         boolean hovered = inside(bounds, mouseX, mouseY);
         int modeColor = starColor(player.mode(), theme);
         int rowFill = hovered ? Render2D.withAlpha(theme.overlay(), 185) : theme.overlay();
@@ -179,7 +179,7 @@ public class IgnoreManagerScreen extends Screen {
         g.drawString(font, GuiStyle.styled(label), ignore.x() + (ignore.width() - labelW) / 2, labelY, stateColor, false);
     }
 
-    private void drawScrollbar(GuiGraphics g, GuiTheme theme) {
+    private void drawScrollbar(GuiGraphicsExtractor g, GuiTheme theme) {
         int maxScroll = maxScroll();
         if (maxScroll <= 0) {
             return;
@@ -191,7 +191,7 @@ public class IgnoreManagerScreen extends Screen {
         g.fill(thumbX, thumb.y(), thumbX + IgnoreManagerLayout.SCROLLBAR_WIDTH, thumb.bottom(), theme.scrollbarColor());
     }
 
-    private void drawStarTooltip(GuiGraphics g, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawStarTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
         if (mouseY < listTop() || mouseY > layout.listBottom()) {
             return;
         }
@@ -220,7 +220,7 @@ public class IgnoreManagerScreen extends Screen {
         }
     }
 
-    private void drawTooltip(GuiGraphics g, String[] lines, int mouseX, int mouseY, GuiTheme theme) {
+    private void drawTooltip(GuiGraphicsExtractor g, String[] lines, int mouseX, int mouseY, GuiTheme theme) {
         int textWidth = 0;
         for (String line : lines) {
             textWidth = Math.max(textWidth, font.width(GuiStyle.styled(line)));
@@ -362,7 +362,7 @@ public class IgnoreManagerScreen extends Screen {
     @Override
     public void onClose() {
         draggingScrollbar = false;
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
@@ -471,7 +471,7 @@ public class IgnoreManagerScreen extends Screen {
         };
     }
 
-    private void drawBig(GuiGraphics g, Component text, int x, int y, float scale, int color) {
+    private void drawBig(GuiGraphicsExtractor g, Component text, int x, int y, float scale, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
@@ -479,7 +479,7 @@ public class IgnoreManagerScreen extends Screen {
         g.pose().popMatrix();
     }
 
-    private void drawStringAt(GuiGraphics g, Component text, float x, float y, int color) {
+    private void drawStringAt(GuiGraphicsExtractor g, Component text, float x, float y, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.drawString(font, text, 0, 0, color, false);

@@ -4,13 +4,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.joml.Matrix4f;
 import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.gui.screen.ConfigScreen;
@@ -45,12 +48,17 @@ public abstract class GameRendererMixin {
             )
     )
     private void niamod$onBeforeBobView(
-            float f,
-            boolean bl,
-            Matrix4f matrix4f,
+            CameraRenderState cameraState,
+            PlayerRenderState playerState,
+            GpuTextureView depthTextureView,
             CallbackInfo ci,
             @Local PoseStack poseStack
     ) {
+//        float f,
+//        boolean bl,
+//        Matrix4f matrix4f,
+//        CallbackInfo ci,
+//        @Local PoseStack poseStack
         niamod$skipVanillaHandRender = false;
 
         HeldItemBobbingEvent event = new HeldItemBobbingEvent(
@@ -99,7 +107,7 @@ public abstract class GameRendererMixin {
             DeltaTracker deltaTracker,
             boolean bl,
             CallbackInfo ci,
-            @Local GuiGraphics guiGraphics
+            @Local GuiGraphicsExtractor guiGraphics
     ) {
         if (this.minecraft.screen instanceof ConfigScreen configScreen && configScreen.shouldPreparePortalSnapshot()) {
             configScreen.preparePortalSnapshotOffscreen();

@@ -10,7 +10,7 @@ import org.nia.niamod.features.IgnoreFeature;
 import org.nia.niamod.managers.FeatureManager;
 import org.nia.niamod.managers.OverlayManager;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 @UtilityClass
 public class NiamodCommand {
@@ -27,7 +27,7 @@ public class NiamodCommand {
 
     private static int openConfig() {
         Minecraft client = Minecraft.getInstance();
-        client.submit(() -> client.setScreen(NyahConfig.getConfigScreen(client.screen)));
+        client.submit(() -> client.gui.setScreen(NyahConfig.getConfigScreen(client.gui.screen())));
         return 1;
     }
 

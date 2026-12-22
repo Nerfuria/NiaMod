@@ -7,11 +7,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(TerritoryInfo.class)
 public interface TerritoryInfoAccessor {
-    @Accessor("guildName")
-    void setGuildName(String value);
-
-    @Accessor("guildPrefix")
-    void setGuildPrefix(String value);
+    @Accessor("guildInfo")
+    void setGuildInfo(TerritoryInfo.GuildInfo guildInfo);
 
     @Accessor("treasury")
     void setTreasury(GuildResourceValues value);
