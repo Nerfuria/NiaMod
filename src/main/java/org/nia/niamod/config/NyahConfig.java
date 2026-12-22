@@ -1,11 +1,11 @@
 package org.nia.niamod.config;
 
 import com.google.gson.Gson;
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import org.lwjgl.glfw.GLFW;
 import org.nia.niamod.NiamodClient;
 import org.nia.niamod.config.choices.SettingCategory;
 import org.nia.niamod.config.setting.SettingSection;
@@ -35,7 +35,7 @@ public class NyahConfig {
         loadConfig();
         KeybindManager.registerKeybinding(
                 "Open NiaMod Click GUI",
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                InputConstants.KEY_RSHIFT,
                 () -> minecraft().gui.setScreen(getConfigScreen())
         );
     }
@@ -52,7 +52,7 @@ public class NyahConfig {
     }
 
     public static Screen getConfigScreen() {
-        return getConfigScreen(minecraft().screen);
+        return getConfigScreen(minecraft().gui.screen());
     }
 
     public static Screen getConfigScreen(Screen currentScreen) {

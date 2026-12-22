@@ -1,9 +1,9 @@
 package org.nia.niamod.features;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import lombok.Getter;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.nia.niamod.NiamodClient;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.eventbus.NiaEventBus;
@@ -59,11 +59,11 @@ public class IgnoreFeature extends Feature {
     public void init() {
         KeybindManager.registerKeybinding(
                 "Open Ignore Manager",
-                GLFW.GLFW_KEY_BACKSLASH,
+                InputConstants.KEY_BACKSLASH,
                 safeRunnable("open_manager", this::openScreen));
         KeybindManager.registerKeybinding(
                 "Mass Ignore",
-                GLFW.GLFW_KEY_RIGHT_BRACKET,
+                InputConstants.KEY_RBRACKET,
                 safeRunnable("toggle_favourite_ignores", this::toggleFavourites));
         NiaEventBus.subscribe(this);
         players = List.of();
@@ -475,7 +475,7 @@ public class IgnoreFeature extends Feature {
             loadGuildPlayersAsync();
         }
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.gui.setScreen(new IgnoreManagerScreen(minecraft.screen, this));
+        minecraft.gui.setScreen(new IgnoreManagerScreen(minecraft.gui.screen(), this));
     }
 
     private void queue(List<String> playerNames, IgnoreAction action) {

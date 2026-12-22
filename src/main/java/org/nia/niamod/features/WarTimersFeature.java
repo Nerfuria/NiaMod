@@ -1,18 +1,20 @@
 package org.nia.niamod.features;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.models.territories.TerritoryAttackTimer;
 import com.wynntils.utils.colors.CustomColor;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import org.nia.niamod.NiamodClient;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.managers.KeybindManager;
@@ -21,7 +23,7 @@ import org.nia.niamod.models.records.NearbyTerritoryEntry;
 import org.nia.niamod.models.records.QueuedTerritoryEntry;
 import org.nia.niamod.models.records.Territory;
 import org.nia.niamod.models.records.TerritoryPalette;
-import org.nia.niamod.render.Render3D;
+import org.nia.niamod.render.GradientBoxRenderPipeline;
 import org.nia.niamod.util.WynncraftAPI;
 
 import java.util.*;
@@ -37,9 +39,9 @@ public class WarTimersFeature extends Feature {
     @Override
     public void init() {
         loadTerritoriesAsync();
-        WorldRenderEvents.AFTER_ENTITIES.register(context -> runSafe("render", () -> render(context)));
+        LevelRenderEvents.BEFORE_RENDER_PASS.register(this::prepare);
         KeybindManager.registerKeybinding(
-                "Show unqueued territories", GLFW.GLFW_KEY_UNKNOWN, () -> showAll = !showAll);
+                "Show unqueued territories", InputConstants.UNKNOWN.getValue(), () -> showAll = !showAll);
         scheduleWarn();
     }
 
@@ -112,7 +114,7 @@ public class WarTimersFeature extends Feature {
                 .sorted(Comparator.comparingLong(TerritoryAttackTimer::timerEnd))
                 .limit(NyahConfig.getData().getTerritoryWarningCount())
                 .map(this::createWarningLine)
-                .forEach(line -> mc.player.displayClientMessage(prefix.copy().append(line), false));
+                .forEach(line -> mc.player.sendSystemMessage(prefix.copy().append(line)));
     }
 
     private boolean isTimerWithinWarningWindow(
@@ -139,7 +141,9 @@ public class WarTimersFeature extends Feature {
         return String.format("%02d:%02d", minutes, seconds);
     }
 
-    public void render(WorldRenderContext ctx) {
+    public void prepare(LevelTerrainRenderContext ctx) {
+        // TODO at some point use addBox() and removeBox() properly instead of rebuilding the list every time
+        GradientBoxRenderPipeline.clearBoxes();
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || territories.isEmpty()) {
             return;
@@ -150,7 +154,7 @@ public class WarTimersFeature extends Feature {
         int maximumDistanceSquared = getMaximumDistanceSquared();
         TerritoryPalette queuedPalette = queuedPalette();
         collectQueuedTerritories(upcomingTimers, playerPosition, maximumDistanceSquared)
-                .forEach(entry -> renderTerritory(ctx, entry.territory(), playerPosition, queuedPalette));
+                .forEach(entry -> prepareTerritory(entry.territory(), playerPosition, queuedPalette));
         if (showAll) {
             Set<String> queuedTerritoryNames =
                     upcomingTimers.stream()
@@ -159,7 +163,7 @@ public class WarTimersFeature extends Feature {
             TerritoryPalette unqueuedPalette = unqueuedPalette();
             collectUnqueuedTerritories(queuedTerritoryNames, playerPosition, maximumDistanceSquared)
                     .forEach(
-                            entry -> renderTerritory(ctx, entry.territory(), playerPosition, unqueuedPalette));
+                            entry -> prepareTerritory(entry.territory(), playerPosition, unqueuedPalette));
         }
     }
 
@@ -215,16 +219,16 @@ public class WarTimersFeature extends Feature {
                 .toList();
     }
 
-    private void renderTerritory(
-            WorldRenderContext ctx,
+    private void prepareTerritory(
             Territory territory,
             BlockPos playerPosition,
             TerritoryPalette palette) {
         int color = palette.colorFor(territory.contains(playerPosition));
-        Render3D.box(
-                ctx,
-                territory.minCorner().atY(RENDER_MIN_Y),
-                territory.maxCorner().atY(RENDER_MAX_Y),
+        GradientBoxRenderPipeline.addBox(
+                AABB.of(BoundingBox.fromCorners(
+                        territory.minCorner().atY(RENDER_MIN_Y),
+                        territory.maxCorner().atY(RENDER_MAX_Y)
+                )),
                 color);
     }
 }

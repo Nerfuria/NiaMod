@@ -6,8 +6,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.nia.niamod.config.NyahConfig;
+import org.nia.niamod.eventbus.NiaEventBus;
+import org.nia.niamod.models.events.GameRendererCloseEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -29,5 +33,10 @@ public abstract class GameRendererMixin {
         }
 
         original.call(instance, cameraState, poseStack);
+    }
+
+    @Inject(method = "close", at = @At("RETURN"))
+    private void niamod$onGameRendererClose(CallbackInfo ci) {
+        NiaEventBus.dispatch(new GameRendererCloseEvent());
     }
 }

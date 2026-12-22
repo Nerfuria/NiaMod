@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.managers.*;
+import org.nia.niamod.render.GradientBoxRenderPipeline;
 import org.slf4j.Logger;
 
 public class NiamodClient implements ClientModInitializer {
@@ -11,6 +12,7 @@ public class NiamodClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        new GradientBoxRenderPipeline().init();
         KeybindManager.init();
         NyahConfig.init();
         SchedulerManager.init();

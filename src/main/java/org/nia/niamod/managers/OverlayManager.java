@@ -29,7 +29,7 @@ public class OverlayManager {
     public static void openConfig(List<? extends TextOverlay> overlays) {
         Minecraft minecraft = Minecraft.getInstance();
         List<TextOverlay> selectedOverlays = new ArrayList<>(overlays);
-        minecraft.gui.setScreen(new OverlayManagerScreen(minecraft.screen, selectedOverlays));
+        minecraft.gui.setScreen(new OverlayManagerScreen(minecraft.gui.screen(), selectedOverlays));
     }
 
     public static void registerOverlay(TextOverlay overlay) {
@@ -37,7 +37,7 @@ public class OverlayManager {
     }
 
     private static void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
-        if (Minecraft.getInstance().screen instanceof OverlayManagerScreen) {
+        if (Minecraft.getInstance().gui.screen() instanceof OverlayManagerScreen) {
             return;
         }
         int centreX = Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2;
