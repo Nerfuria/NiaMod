@@ -154,7 +154,7 @@ public class SliderComponent implements ConfigComponent {
 
         if (editBox != null) {
             boolean active = opacity > 10;
-            editBox.visible = active;
+            editBox.setVisible(active);
             editBox.active = active;
             editBox.setEditable(active);
             if (!editBox.isFocused()) {
@@ -164,7 +164,7 @@ public class SliderComponent implements ConfigComponent {
             GuiStyle.layoutBorderlessEditBox(editBox, font, valueX + 6, boxY, valueWidth - 12, boxHeight);
         } else {
             int textWidth = GuiStyle.styledWidth(font, valueText);
-            g.drawString(font, GuiStyle.styled(valueText), valueX + (valueWidth - textWidth) / 2, centerY - font.lineHeight / 2 + 1, textColor, false);
+            g.text(font, GuiStyle.styled(valueText), valueX + (valueWidth - textWidth) / 2, centerY - font.lineHeight / 2 + 1, textColor, false);
         }
     }
 
@@ -186,7 +186,7 @@ public class SliderComponent implements ConfigComponent {
             editBox.setX(-300);
             editBox.setY(-300);
             editBox.setFocused(false);
-            editBox.visible = false;
+            editBox.setVisible(false);
             editBox.active = false;
             editBox.setEditable(false);
         }

@@ -28,9 +28,9 @@ public class OverlayThemeButton extends AbstractButton {
     }
 
     @Override
-    public void renderContents(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(@NotNull GuiGraphicsExtractor context) {
         GuiTheme theme = GuiStyle.configuredTheme();
-        boolean hovered = isHoveredOrFocused();
+        boolean hovered = isHovered() || isFocused();
         int fill = hovered ? Render2D.withAlpha(theme.secondary(), 242) : Render2D.withAlpha(theme.secondary(), 224);
         int border = hovered ? Render2D.withAlpha(0xFFFFFF, 56) : Render2D.withAlpha(0xFFFFFF, 26);
         Render2D.shaderRoundedSurface(context, getX(), getY(), getWidth(), getHeight(), 7, fill, border);
@@ -41,7 +41,7 @@ public class OverlayThemeButton extends AbstractButton {
         int textWidth = font.width(styledMessage);
         int textX = getX() + (getWidth() - textWidth) / 2;
         int textY = getY() + (getHeight() - font.lineHeight) / 2;
-        context.drawString(font, styledMessage, textX, textY, textColor, false);
+        context.text(font, styledMessage, textX, textY, textColor, false);
     }
 
     @Override

@@ -69,8 +69,8 @@ public class ChoiceComponent implements ConfigComponent {
 
         int arrowColor = hovered ? 0xFFFFFFFF : 0xC8FFFFFF;
         int controlTextY = control.y() + Math.max(0, (control.height() - font.lineHeight) / 2);
-        g.drawString(font, GuiStyle.styled("<"), control.x() + 5, controlTextY, arrowColor, false);
-        g.drawString(font, GuiStyle.styled(">"), control.right() - 9, controlTextY, arrowColor, false);
+        g.text(font, GuiStyle.styled("<"), control.x() + 5, controlTextY, arrowColor, false);
+        g.text(font, GuiStyle.styled(">"), control.right() - 9, controlTextY, arrowColor, false);
 
         String label = setting.displayValue(setting.get());
         int maxLabelWidth = control.width() - (ARROW_WIDTH * 2) - 4;
@@ -84,7 +84,7 @@ public class ChoiceComponent implements ConfigComponent {
 
         int labelWidth = GuiStyle.styledWidth(font, label);
         int labelX = control.x() + (control.width() - labelWidth) / 2;
-        g.drawString(font, GuiStyle.styled(label), labelX, controlTextY, textColor, false);
+        g.text(font, GuiStyle.styled(label), labelX, controlTextY, textColor, false);
     }
 
     @Override

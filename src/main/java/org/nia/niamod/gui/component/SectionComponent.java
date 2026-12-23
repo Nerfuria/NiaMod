@@ -166,7 +166,7 @@ public class SectionComponent {
 
         List<FormattedCharSequence> titleLines = wrappedText(font, section.title(), textWidth);
         for (FormattedCharSequence line : titleLines) {
-            g.drawString(font, line, textX, textY, nameColor, false);
+            g.text(font, line, textX, textY, nameColor, false);
             textY += font.lineHeight + HEADER_LINE_GAP;
         }
 
@@ -175,7 +175,7 @@ public class SectionComponent {
             textY += HEADER_TITLE_DESC_GAP - HEADER_LINE_GAP;
         }
         for (FormattedCharSequence line : descriptionLines) {
-            g.drawString(font, line, textX, textY, 0x46FFFFFF, false);
+            g.text(font, line, textX, textY, 0x46FFFFFF, false);
             textY += font.lineHeight + HEADER_LINE_GAP;
         }
     }

@@ -82,7 +82,9 @@ public class OverlayManagerScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
         GuiTheme theme = theme();
 
         for (TextOverlay overlay : overlays) {
@@ -97,7 +99,7 @@ public class OverlayManagerScreen extends Screen {
         drawCenteredText(context, hintB, 20, theme.secondaryText());
         drawCenteredText(context, hintC, 32, theme.trinaryText());
 
-        super.render(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
     }
 
     @Override
@@ -230,13 +232,13 @@ public class OverlayManagerScreen extends Screen {
     private void drawCenteredLine(GuiGraphicsExtractor context, String text, int centerX, int y, int color) {
         Component styledText = GuiStyle.styled(text);
         int width = this.font.width(styledText);
-        context.drawString(this.font, styledText, centerX - width / 2, y - this.font.lineHeight / 2, color, false);
+        context.text(this.font, styledText, centerX - width / 2, y - this.font.lineHeight / 2, color, false);
     }
 
     private void drawCenteredText(GuiGraphicsExtractor context, String text, int y, int color) {
         Component styledText = GuiStyle.styled(text);
         int textWidth = this.font.width(styledText);
-        context.drawString(this.font, styledText, (this.width - textWidth) / 2, y, color, false);
+        context.text(this.font, styledText, (this.width - textWidth) / 2, y, color, false);
     }
 
     private OverlayPreviewBounds getPreviewBounds(TextOverlay overlay) {

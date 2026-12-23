@@ -143,7 +143,7 @@ public class ColorPickerComponent implements ConfigComponent {
             );
 
             boolean active = opacity > 10;
-            hexInput.visible = active;
+            hexInput.setVisible(active);
             hexInput.active = active;
             hexInput.setEditable(active);
             if (!hexInput.isFocused()) {
@@ -198,7 +198,7 @@ public class ColorPickerComponent implements ConfigComponent {
     }
 
     private void renderSVField(GuiGraphicsExtractor g, int fx, int fy, int fw, int fh, int opacity) {
-        g.guiRenderState.submitGuiElement(new GradientQuad(
+        g.guiRenderState.addGuiElement(new GradientQuad(
                 g.pose(),
                 fx,
                 fx + fw,
@@ -235,7 +235,7 @@ public class ColorPickerComponent implements ConfigComponent {
             hexInput.setX(-300);
             hexInput.setY(-300);
             hexInput.setFocused(false);
-            hexInput.visible = false;
+            hexInput.setVisible(false);
             hexInput.active = false;
             hexInput.setEditable(false);
         }

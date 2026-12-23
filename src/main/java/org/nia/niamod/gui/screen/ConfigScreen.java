@@ -1,18 +1,19 @@
 package org.nia.niamod.gui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
+import org.joml.Vector4f;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.config.choices.GuiAnimationMode;
 import org.nia.niamod.config.choices.SettingCategory;
@@ -188,7 +189,7 @@ public class ConfigScreen extends Screen {
         });
         searchBox.setCanLoseFocus(true);
         searchBox.setValue(initialValue == null ? "" : initialValue);
-        searchBox.visible = false;
+        searchBox.setVisible(false);
         addRenderableWidget(searchBox);
         textInputs.add(searchBox);
         searchQuery = searchBox.getValue();
@@ -212,7 +213,7 @@ public class ConfigScreen extends Screen {
         searchMode = tab == GuiTab.SEARCH;
         scroll = scrollTarget = 0;
         if (searchMode) {
-            searchBox.visible = true;
+            searchBox.setVisible(true);
             searchBox.active = true;
             searchBox.setEditable(true);
             searchBox.setFocused(true);
@@ -220,7 +221,7 @@ public class ConfigScreen extends Screen {
             updateSearch();
             activeComps = searchResults;
         } else {
-            searchBox.visible = false;
+            searchBox.setVisible(false);
             searchBox.active = false;
             searchBox.setEditable(false);
             searchBox.setFocused(false);
@@ -276,7 +277,7 @@ public class ConfigScreen extends Screen {
         for (EditBox editBox : textInputs) {
             if (editBox == searchBox) continue;
             editBox.setFocused(false);
-            editBox.visible = false;
+            editBox.setVisible(false);
             editBox.active = false;
             editBox.setEditable(false);
             editBox.setX(-300);
@@ -285,7 +286,10 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor g, int mouseX, int mouseY, float dt) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float dt = g.partialTicks();
         ThemeOption currentTheme = NyahConfig.getClickGuiThemeOption();
         if (currentTheme != lastRenderedTheme) {
             rebuildWidgetsAndSections();
@@ -380,7 +384,7 @@ public class ConfigScreen extends Screen {
         clampScroll(maxScroll);
         renderContentArea(g, px, py, contentX, contentW, mouseX, mouseY, theme);
 
-        super.render(g, mouseX, mouseY, dt);
+        super.extractRenderState(g);
 
         renderSidebar(g, px, py, mouseX, mouseY, theme);
         renderScrollbar(g, px + panelW - 4, py + 7 + (searchMode ? 35 : 0), viewH - (searchMode ? 35 : 0), maxScroll, theme);
@@ -457,7 +461,7 @@ public class ConfigScreen extends Screen {
     }
 
     private void ensurePortalSnapshot() {
-        com.mojang.blaze3d.pipeline.RenderTarget mainTarget = minecraft.getMainRenderTarget();
+        com.mojang.blaze3d.pipeline.RenderTarget mainTarget = minecraft.gameRenderer.mainRenderTarget();
         int targetWidth = Math.max(1, mainTarget.width);
         int targetHeight = Math.max(1, mainTarget.height);
         if (portalSnapshot == null) {
@@ -504,7 +508,7 @@ public class ConfigScreen extends Screen {
         }
 
         GuiRenderState snapshotState = new GuiRenderState();
-        GuiGraphicsExtractor snapshotGraphics = new GuiGraphics(minecraft, snapshotState, width, height);
+        GuiGraphicsExtractor snapshotGraphics = new GuiGraphicsExtractor(minecraft, snapshotState, width, height);
         GuiTheme theme = getTheme();
 
         portalSeedX = (float) Math.random();
@@ -514,7 +518,7 @@ public class ConfigScreen extends Screen {
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         var colorTexture = portalSnapshot.getColorTexture();
         if (colorTexture != null) {
-            encoder.clearColorTexture(colorTexture, 0);
+            encoder.clearColorTexture(colorTexture, new Vector4f(0, 0, 0, 0));
         }
         if (portalSnapshot.getDepthTexture() != null) {
             encoder.clearDepthTexture(portalSnapshot.getDepthTexture(), 1.0);
@@ -522,14 +526,12 @@ public class ConfigScreen extends Screen {
 
         try (GuiRenderer snapshotRenderer = new GuiRenderer(
                 snapshotState,
-                minecraft.renderBuffers().bufferSource(),
-                gameRenderer.getSubmitNodeStorage(),
-                gameRenderer.getFeatureRenderDispatcher(),
+                gameRenderer.featureRenderDispatcher(),
                 List.of()
         ); GuiRenderTargetScope ignored = GuiRenderTargetOverride.push(portalSnapshot)) {
             renderPanelFrame(snapshotGraphics, lastRenderMouseX, lastRenderMouseY, lastRenderDelta, Math.round(panelX), Math.round(panelY), theme);
-            snapshotRenderer.render(fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
-            snapshotRenderer.incrementFrameNumber();
+            snapshotRenderer.render();
+            snapshotRenderer.endFrame();
         }
 
         portalCapturePending = false;
@@ -598,7 +600,7 @@ public class ConfigScreen extends Screen {
 
             int textColor = sel ? 0xFFFFFFFF : 0xC8FFFFFF;
             float xOff = sel ? (float) (sa / 140.0) : 0.0f;
-            g.drawString(font, GuiStyle.styled(labels[i]), (int) (buttonX + 16 + xOff), by + 8, textColor, false);
+            g.text(font, GuiStyle.styled(labels[i]), (int) (buttonX + 16 + xOff), by + 8, textColor, false);
             tabBtns.add(new TabButton(tabs[i], buttonX, by, buttonW, buttonH));
             catY += 30;
         }
@@ -615,7 +617,7 @@ public class ConfigScreen extends Screen {
         Render2D.shaderRoundedSurface(g, x, y, width, 24, 7, fill, border);
 
         int textW = font.width(GuiStyle.styled(label));
-        g.drawString(font, GuiStyle.styled(label), x + (width - textW) / 2, y + 8, hovered ? 0xFFFFFFFF : 0xD6FFFFFF, false);
+        g.text(font, GuiStyle.styled(label), x + (width - textW) / 2, y + 8, hovered ? 0xFFFFFFFF : 0xD6FFFFFF, false);
     }
 
     private int sidebarActionY(int py, int indexFromBottom) {
@@ -640,13 +642,13 @@ public class ConfigScreen extends Screen {
 
         GuiStyle.layoutBorderlessEditBox(searchBox, font, rect.x() + 22, rect.y(), rect.width() - 58, rect.height());
 
-        searchBox.visible = true;
+        searchBox.setVisible(true);
         searchBox.active = true;
         searchBox.setEditable(true);
 
         String count = searchResults.isEmpty() ? "0" : Integer.toString(searchResults.size());
         int countWidth = font.width(count);
-        g.drawString(font, GuiStyle.styled(count), rect.right() - countWidth - 10, rect.y() + 8, 0x96FFFFFF, false);
+        g.text(font, GuiStyle.styled(count), rect.right() - countWidth - 10, rect.y() + 8, 0x96FFFFFF, false);
     }
 
     private void renderModules(GuiGraphicsExtractor g, int x, int y, int w, int viewportTop, int viewportBottom, int mx, int my, GuiTheme theme) {
@@ -797,7 +799,7 @@ public class ConfigScreen extends Screen {
 
     private void clearTextFocusIfClickedOutside(double mouseX, double mouseY) {
         for (EditBox box : textInputs) {
-            if (box.visible && box.active && box.isMouseOver(mouseX, mouseY)) {
+            if (box.isVisible() && box.active && box.isMouseOver(mouseX, mouseY)) {
                 return;
             }
         }
@@ -944,7 +946,7 @@ public class ConfigScreen extends Screen {
             return true;
         }
 
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (searchMode && !searchQuery.isEmpty()) {
                 searchBox.setValue("");
                 return true;
@@ -954,8 +956,8 @@ public class ConfigScreen extends Screen {
         }
         if (!searchMode
                 && !hasFocusedTextInput()
-                && event.key() >= GLFW.GLFW_KEY_A
-                && event.key() <= GLFW.GLFW_KEY_Z) {
+                && event.key() >= InputConstants.KEY_A
+                && event.key() <= InputConstants.KEY_Z) {
             selectTab(GuiTab.SEARCH);
         }
         return super.keyPressed(event);

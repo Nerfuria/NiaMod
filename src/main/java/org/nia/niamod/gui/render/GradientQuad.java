@@ -1,10 +1,10 @@
 package org.nia.niamod.gui.render;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
@@ -25,8 +25,8 @@ public record GradientQuad(Matrix3x2f pose, int left, int right, int top, int bo
     }
 
     @Override
-    public @NotNull RenderPipeline pipeline() {
-        return net.minecraft.client.renderer.RenderPipelines.GUI;
+    public @NotNull GuiPipeline pipeline() {
+        return GuiPipeline.DEFAULT;
     }
 
     @Override

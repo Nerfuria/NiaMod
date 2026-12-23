@@ -1,5 +1,6 @@
 package org.nia.niamod.gui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -8,7 +9,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 import org.nia.niamod.features.IgnoreFeature;
 import org.nia.niamod.gui.GuiStyle;
 import org.nia.niamod.gui.render.UiRect;
@@ -67,7 +67,9 @@ public class IgnoreManagerScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         GuiTheme theme = GuiStyle.configuredTheme();
         reloadIfNeeded();
         updateScroll();
@@ -81,7 +83,7 @@ public class IgnoreManagerScreen extends Screen {
         drawPlayers(g, mouseX, mouseY, theme);
         drawScrollbar(g, theme);
 
-        super.render(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
         drawStarTooltip(g, mouseX, mouseY, theme);
     }
 
@@ -110,7 +112,7 @@ public class IgnoreManagerScreen extends Screen {
         String label = "Unignore All";
         int labelW = font.width(GuiStyle.styled(label));
         int labelY = button.y() + (button.height() - font.lineHeight) / 2 + 1;
-        g.drawString(font, GuiStyle.styled(label), button.x() + (button.width() - labelW) / 2, labelY, textColor, false);
+        g.text(font, GuiStyle.styled(label), button.x() + (button.width() - labelW) / 2, labelY, textColor, false);
     }
 
     private void drawSearch(GuiGraphicsExtractor g, int mouseX, int mouseY, GuiTheme theme) {
@@ -123,7 +125,7 @@ public class IgnoreManagerScreen extends Screen {
         Render2D.shaderRoundedSurface(g, search.x(), search.y(), search.width(), search.height(), 7, fill, border);
         Render2D.circle(g, search.x() + 11, search.y() + search.height() / 2, 4, searchBox.isFocused() ? Render2D.withAlpha(theme.accentColor(), 220) : 0x66FFFFFF);
         GuiStyle.layoutBorderlessEditBox(searchBox, font, search.x() + 21, search.y() + 1, search.width() - 28, search.height());
-        searchBox.visible = true;
+        searchBox.setVisible(true);
         searchBox.active = true;
         searchBox.setEditable(true);
     }
@@ -164,7 +166,7 @@ public class IgnoreManagerScreen extends Screen {
         int nameX = bounds.x() + IgnoreManagerLayout.STAR_WIDTH + 6;
         int nameMaxW = bounds.width() - IgnoreManagerLayout.STAR_WIDTH - IgnoreManagerLayout.IGNORE_WIDTH - 22;
         String displayName = fit(player.playerName(), nameMaxW);
-        g.drawString(font, GuiStyle.styled(displayName), nameX, bounds.y() + 11, theme.textColor(), false);
+        g.text(font, GuiStyle.styled(displayName), nameX, bounds.y() + 11, theme.textColor(), false);
 
         UiRect ignore = ignoreBounds(bounds);
         boolean ignored = player.ignored();
@@ -176,7 +178,7 @@ public class IgnoreManagerScreen extends Screen {
         String label = ignored ? "Ignored" : "Ignore";
         int labelW = font.width(GuiStyle.styled(label));
         int labelY = ignore.y() + (ignore.height() - font.lineHeight) / 2 + 1;
-        g.drawString(font, GuiStyle.styled(label), ignore.x() + (ignore.width() - labelW) / 2, labelY, stateColor, false);
+        g.text(font, GuiStyle.styled(label), ignore.x() + (ignore.width() - labelW) / 2, labelY, stateColor, false);
     }
 
     private void drawScrollbar(GuiGraphicsExtractor g, GuiTheme theme) {
@@ -238,7 +240,7 @@ public class IgnoreManagerScreen extends Screen {
         Render2D.shaderRoundedSurface(g, x, y, tooltipW, tooltipH, 6, Render2D.withAlpha(theme.secondary(), 245), Render2D.withAlpha(0xFFFFFF, 42));
         for (int i = 0; i < lines.length; i++) {
             int lineY = y + 5 + i * (font.lineHeight + lineGap);
-            g.drawString(font, GuiStyle.styled(lines[i]), x + 6, lineY, 0xE6FFFFFF, false);
+            g.text(font, GuiStyle.styled(lines[i]), x + 6, lineY, 0xE6FFFFFF, false);
         }
     }
 
@@ -252,11 +254,11 @@ public class IgnoreManagerScreen extends Screen {
             blurSearch();
         }
 
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && grabScrollbar(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && grabScrollbar(mouseX, mouseY)) {
             return true;
         }
 
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && inside(unignoreBounds(), mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && inside(unignoreBounds(), mouseX, mouseY)) {
             if (feature.hasIgnoredPlayers()) {
                 feature.unignoreEveryone();
                 reloadPlayers();
@@ -275,18 +277,18 @@ public class IgnoreManagerScreen extends Screen {
                 if (!player.modeEditable()) {
                     return true;
                 }
-                if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                     feature.setMode(player.playerName(), IgnorePlayerMode.FAVOURITE);
-                } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
                     feature.setMode(player.playerName(), IgnorePlayerMode.AVOID);
-                } else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+                } else if (button == InputConstants.MOUSE_BUTTON_MIDDLE) {
                     feature.setMode(player.playerName(), IgnorePlayerMode.NONE);
                 }
                 reloadPlayers();
                 return true;
             }
 
-            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && inside(ignoreBounds(bounds), mouseX, mouseY)) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && inside(ignoreBounds(bounds), mouseX, mouseY)) {
                 feature.toggleIgnored(player.playerName());
                 reloadPlayers();
                 return true;
@@ -329,7 +331,7 @@ public class IgnoreManagerScreen extends Screen {
 
     @Override
     public boolean keyPressed(@NotNull KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             if (searchBox != null && searchBox.isFocused() && !searchQuery.isEmpty()) {
                 searchBox.setValue("");
                 return true;
@@ -475,14 +477,14 @@ public class IgnoreManagerScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
-        g.drawString(font, text, 0, 0, color, false);
+        g.text(font, text, 0, 0, color, false);
         g.pose().popMatrix();
     }
 
     private void drawStringAt(GuiGraphicsExtractor g, Component text, float x, float y, int color) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
-        g.drawString(font, text, 0, 0, color, false);
+        g.text(font, text, 0, 0, color, false);
         g.pose().popMatrix();
     }
 
@@ -496,7 +498,7 @@ public class IgnoreManagerScreen extends Screen {
     private boolean shouldFocusSearchForEditKey(KeyEvent event) {
         return searchBox != null
                 && !searchBox.isFocused()
-                && (event.isSelectAll() || event.key() == GLFW.GLFW_KEY_BACKSPACE);
+                && (event.isSelectAll() || event.key() == InputConstants.KEY_BACKSPACE);
     }
 
     private void blurSearch() {

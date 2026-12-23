@@ -42,7 +42,7 @@ class WrappedText {
     static void draw(GuiGraphicsExtractor g, Font font, List<FormattedCharSequence> lines, int x, int y, int color) {
         int lineY = y;
         for (FormattedCharSequence line : lines) {
-            g.drawString(font, line, x, lineY, color, false);
+            g.text(font, line, x, lineY, color, false);
             lineY += font.lineHeight + LINE_GAP;
         }
     }

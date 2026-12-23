@@ -62,7 +62,7 @@ public class ButtonComponent implements ConfigComponent {
         String btnText = setting.getButtonText();
         if (btnText != null) {
             int tw = font.width(GuiStyle.styled(btnText));
-            g.drawString(font, GuiStyle.styled(btnText), buttonX + (BUTTON_WIDTH - tw) / 2, buttonY + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1, textColor, false);
+            g.text(font, GuiStyle.styled(btnText), buttonX + (BUTTON_WIDTH - tw) / 2, buttonY + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1, textColor, false);
         }
     }
 

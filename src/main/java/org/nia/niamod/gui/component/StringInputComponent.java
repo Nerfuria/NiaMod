@@ -93,7 +93,7 @@ public class StringInputComponent implements ConfigComponent {
             );
 
             boolean active = opacity > 10;
-            editBox.visible = active;
+            editBox.setVisible(active);
             editBox.active = active;
             editBox.setEditable(active);
             if (!active && editBox.isFocused()) {
@@ -124,7 +124,7 @@ public class StringInputComponent implements ConfigComponent {
             editBox.setX(-300);
             editBox.setY(-300);
             editBox.setFocused(false);
-            editBox.visible = false;
+            editBox.setVisible(false);
             editBox.active = false;
             editBox.setEditable(false);
         }
