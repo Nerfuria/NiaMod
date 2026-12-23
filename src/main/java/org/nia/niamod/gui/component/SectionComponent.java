@@ -1,5 +1,6 @@
 package org.nia.niamod.gui.component;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.gui.Font;
@@ -226,7 +227,7 @@ public class SectionComponent {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + headerHeight) {
             mouseDown = true;
-            if (button == 0 && section.hasToggle() && BooleanComponent.isOverSwitch(mouseX, mouseY, headerSwitchX(), headerSwitchY())) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT && section.hasToggle() && BooleanComponent.isOverSwitch(mouseX, mouseY, headerSwitchX(), headerSwitchY())) {
                 section.setEnabled(!section.isEnabled());
                 return true;
             }

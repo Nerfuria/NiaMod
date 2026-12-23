@@ -1,5 +1,6 @@
 package org.nia.niamod.gui.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -108,7 +109,7 @@ public class OverlayManagerScreen extends Screen {
             return true;
         }
         int button = click.input();
-        if (button != 0 && button != 2) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_MIDDLE) {
             return false;
         }
         double mouseX = click.x();
@@ -117,7 +118,7 @@ public class OverlayManagerScreen extends Screen {
         for (int i = overlays.size() - 1; i >= 0; i--) {
             TextOverlay overlay = overlays.get(i);
             OverlayPreviewBounds bounds = getPreviewBounds(overlay);
-            if (button == 2) {
+            if (button == InputConstants.MOUSE_BUTTON_MIDDLE) {
                 if (bounds.contains(mouseX, mouseY)) {
                     overlay.setEnabled(!overlay.isEnabled());
                     return true;

@@ -1,5 +1,6 @@
 package org.nia.niamod.gui.component;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.gui.Font;
@@ -68,7 +69,7 @@ public class ButtonComponent implements ConfigComponent {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             int centerY = y + height / 2;
             int buttonX = x + width - BUTTON_WIDTH - BUTTON_RIGHT_PADDING;
             int buttonY = centerY - BUTTON_HEIGHT / 2;

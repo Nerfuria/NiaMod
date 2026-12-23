@@ -1,5 +1,6 @@
 package org.nia.niamod.gui.component;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -194,7 +195,7 @@ public class SliderComponent implements ConfigComponent {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseX >= trackX - 3 && mouseX <= trackX + trackWidth + 3
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= trackX - 3 && mouseX <= trackX + trackWidth + 3
                 && mouseY >= y && mouseY <= y + height) {
             dragging = true;
             updateValueFromMouse(mouseX);

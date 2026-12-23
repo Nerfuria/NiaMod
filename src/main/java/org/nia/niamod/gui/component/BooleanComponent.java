@@ -1,5 +1,6 @@
 package org.nia.niamod.gui.component;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.gui.Font;
@@ -103,7 +104,7 @@ public class BooleanComponent implements ConfigComponent {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height) {
             setting.set(!Boolean.TRUE.equals(setting.get()));
             return true;
         }
