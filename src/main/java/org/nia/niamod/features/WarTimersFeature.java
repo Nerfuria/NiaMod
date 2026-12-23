@@ -142,8 +142,6 @@ public class WarTimersFeature extends Feature {
     }
 
     public void prepare(LevelTerrainRenderContext ctx) {
-        // TODO at some point use addBox() and removeBox() properly instead of rebuilding the list every time
-        GradientBoxRenderPipeline.clearBoxes();
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || territories.isEmpty()) {
             return;

@@ -147,7 +147,7 @@ final class NyahConfigSections {
                         integer("y_rotation", "Y Rotation", "Yaw rotation.", -180, 180, NyahConfigData::getYRotation, NyahConfigData::setYRotation),
                         integer("z_rotation", "Z Rotation", "Roll rotation.", -180, 180, NyahConfigData::getZRotation, NyahConfigData::setZRotation),
                         floating("item_scale", "Item Scale", "Held item scale multiplier.", 0.1f, 3.0f, NyahConfigData::getItemScale, NyahConfigData::setItemScale),
-                        bool("disable_held_bobbing", "Disable Bobbing", "Renders hands without vanilla bobbing.", NyahConfigData::isDisableHeldBobbing, NyahConfigData::setDisableHeldBobbing)
+                        bool("disable_held_bobbing", "Disable Hand Bobbing", "Renders hands without vanilla bobbing.", NyahConfigData::isDisableHeldBobbing, NyahConfigData::setDisableHeldBobbing)
                 )
         );
     }

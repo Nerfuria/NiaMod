@@ -6,14 +6,15 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.*;
 
 import lombok.Getter;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
-import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,15 +58,23 @@ public final class GradientBoxRenderPipeline {
                     )
             );
 
-    private static final RenderPipeline EDGE_PIPELINE =
-            RenderPipelines.lines(
-                    new RenderPipelines.LinesParameters(
-                            LineRenderPipelineVariant.TRANSLUCENT_NO_DEPTH_WRITE,
-                            null
-                    )
-            );
+    private static final String NAMESPACE = "niamod";
+    private static final RenderPipeline EDGE_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(NAMESPACE, "pipeline/gradient_box_edges"))
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withVertexShader(Identifier.fromNamespaceAndPath(NAMESPACE, "core/rendertype_lines_no_fog"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath(NAMESPACE, "core/rendertype_lines_no_fog"))
+            .withCull(false)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+            .withPrimitiveTopology(PrimitiveTopology.LINES)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(
+                    new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)
+            )
+            .build();
 
-    private static final List<Box> BOXES = Collections.synchronizedList(new ArrayList<>());
+    private static List<Box> BOXES = Collections.synchronizedList(new ArrayList<>());
 
     private StagedVertexBuffer.Draw faceDraw;
     private StagedVertexBuffer.Draw edgeDraw;
@@ -80,22 +89,15 @@ public final class GradientBoxRenderPipeline {
         LevelRenderEvents.AFTER_RENDER_PASS.register(context -> STAGED_BUFFER.endFrame());
     }
 
-    public static void addBox(AABB bounds, int color) {
+    public static synchronized void addBox(AABB bounds, int color) {
         BOXES.add(new Box(bounds, color));
-    }
-
-    public static void removeBox(AABB bounds, int color) {
-        BOXES.remove(new Box(bounds, color));
-    }
-
-    public static void clearBoxes() {
-        BOXES.clear();
     }
 
     private void prepare(LevelTerrainRenderContext context) {
         List<Box> boxes;
-        synchronized (BOXES) {
-            boxes = List.copyOf(BOXES);
+        synchronized (GradientBoxRenderPipeline.class) {
+            boxes = BOXES;
+            BOXES = new ArrayList<>();
         }
 
         if (boxes.isEmpty()) {
