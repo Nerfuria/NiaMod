@@ -1,17 +1,18 @@
 #version 330
 
-in vec4 vertexColor;
-in vec2 routePosition;
-in float ribbonHalfWidth;
-flat in float routeLength;
-flat in float routePhase;
-flat in float routeSpacing;
-flat in vec4 lineStyleParams;
-flat in vec3 dotColor;
-flat in vec4 dotStyleParams;
-flat in float lightHalfLength;
+#extension GL_ARB_separate_shader_objects : require
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 routePosition;
+layout(location = 2) in float ribbonHalfWidth;
+layout(location = 3) flat in float routeLength;
+layout(location = 4) flat in float routePhase;
+layout(location = 5) flat in float routeSpacing;
+layout(location = 6) flat in vec4 lineStyleParams;
+layout(location = 7) flat in vec3 dotColor;
+layout(location = 8) flat in vec4 dotStyleParams;
+layout(location = 9) flat in float lightHalfLength;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const float MAX_CORE_RADIUS = 4.0;
 const float MAX_GLOW_RADIUS = 8.0;

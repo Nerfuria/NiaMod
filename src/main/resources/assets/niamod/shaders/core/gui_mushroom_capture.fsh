@@ -1,14 +1,15 @@
 #version 330
 
+#extension GL_ARB_separate_shader_objects : require
 uniform sampler2D Sampler0;
 
-in vec4 vertexColor;
-in vec2 localUv;
-flat in vec2 windowSize;
-flat in vec2 sourceOrigin;
-flat in vec3 packedPortal;
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 localUv;
+layout(location = 2) flat in vec2 windowSize;
+layout(location = 3) flat in vec2 sourceOrigin;
+layout(location = 4) flat in vec3 packedPortal;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const bool uIsFullscreen = false;
 const float uDuration = 1.5;

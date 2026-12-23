@@ -1,11 +1,12 @@
 #version 330
 
-in vec4 vertexColor;
-in vec2 localPos;
-flat in vec2 rectSize;
-flat in ivec2 packedData;
+#extension GL_ARB_separate_shader_objects : require
+layout(location = 0) in vec4 vertexColor;
+layout(location = 1) in vec2 localPos;
+layout(location = 2) flat in vec2 rectSize;
+layout(location = 3) flat in ivec2 packedData;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 float roundedBoxSdf(vec2 point, vec2 halfSize, float radius) {
     vec2 delta = abs(point) - halfSize + radius;

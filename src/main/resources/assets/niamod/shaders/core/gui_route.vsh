@@ -1,22 +1,23 @@
 #version 330
 
-in vec3 Position;
-in vec4 Color;
-in vec2 UV0;
-in ivec2 UV1;
-in ivec2 UV2;
-in vec3 Normal;
+#extension GL_ARB_separate_shader_objects : require
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec4 Color;
+layout(location = 2) in vec2 UV0;
+layout(location = 3) in ivec2 UV1;
+layout(location = 4) in ivec2 UV2;
+layout(location = 5) in vec3 Normal;
 
-out vec4 vertexColor;
-out vec2 routePosition;
-out float ribbonHalfWidth;
-flat out float routeLength;
-flat out float routePhase;
-flat out float routeSpacing;
-flat out vec4 lineStyleParams;
-flat out vec3 dotColor;
-flat out vec4 dotStyleParams;
-flat out float lightHalfLength;
+layout(location = 0) out vec4 vertexColor;
+layout(location = 1) out vec2 routePosition;
+layout(location = 2) out float ribbonHalfWidth;
+layout(location = 3) flat out float routeLength;
+layout(location = 4) flat out float routePhase;
+layout(location = 5) flat out float routeSpacing;
+layout(location = 6) flat out vec4 lineStyleParams;
+layout(location = 7) flat out vec3 dotColor;
+layout(location = 8) flat out vec4 dotStyleParams;
+layout(location = 9) flat out float lightHalfLength;
 
 const float ROUTE_LENGTH_PACK_SCALE = 10.0;
 const float SPACING_PACK_SCALE = 10.0;
