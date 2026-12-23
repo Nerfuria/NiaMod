@@ -115,9 +115,7 @@ public class RadianceOverlaySync implements TextOverlay {
         }
         String key = getGroupKey();
         String playerName = client.player.getGameProfile().name();
-        String playerUuid = client.player.getGameProfile().id() == null
-                ? ""
-                : client.player.getGameProfile().id().toString();
+        String playerUuid = client.player.getGameProfile().id().toString();
         boolean warActive = warStateTracker.isInWar();
         boolean connectAllowed = warActive || manualConnectRequested;
         updateSyncConnection(client, now, key, playerName, playerUuid, connectAllowed);
@@ -292,10 +290,10 @@ public class RadianceOverlaySync implements TextOverlay {
         }
         if (cloudflareSync.isConnected()) {
             connectionNoticePending = false;
-            client.player.displayClientMessage(Component.literal("Connected to backend").withStyle(ChatFormatting.GREEN), false);
+            client.player.sendSystemMessage(Component.literal("Connected to backend").withStyle(ChatFormatting.GREEN));
         } else if (now >= connectionNoticeDeadlineMs) {
             connectionNoticePending = false;
-            client.player.displayClientMessage(Component.literal("Backend unreachable").withStyle(ChatFormatting.RED), false);
+            client.player.sendSystemMessage(Component.literal("Backend unreachable").withStyle(ChatFormatting.RED));
         }
     }
 
@@ -415,7 +413,7 @@ public class RadianceOverlaySync implements TextOverlay {
     }
 
     private Double getCooldownRemainingSeconds(Minecraft client) {
-        if (!(client.gui.getTabList() instanceof PlayerListHudAccessor accessor)) {
+        if (!(client.gui.hud.getTabList() instanceof PlayerListHudAccessor accessor)) {
             return null;
         }
         Component footer = accessor.niamod$getFooter();

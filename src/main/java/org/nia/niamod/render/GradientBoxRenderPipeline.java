@@ -279,7 +279,7 @@ public final class GradientBoxRenderPipeline {
     }
 
     @Subscribe
-    public static void close(GameRendererCloseEvent event) {
+    public void close(GameRendererCloseEvent event) {
         STAGED_BUFFER.close();
     }
 }

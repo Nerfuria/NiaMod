@@ -11,16 +11,16 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(BossEvent.class)
 public class BossBarHudMixin {
 
-    @ModifyVariable(method = "<init>", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private static Component onInit(Component value) {
-        BossBarNameEvent event = new BossBarNameEvent(value);
+    @ModifyVariable(method = "<init>", at = @At("HEAD"), argsOnly = true, name = "name")
+    private static Component onInit(Component name) {
+        BossBarNameEvent event = new BossBarNameEvent(name);
         NiaEventBus.dispatch(event);
         return event.getTitle();
     }
 
-    @ModifyVariable(method = "setName", at = @At("HEAD"), argsOnly = true)
-    private Component setName(Component value) {
-        BossBarNameEvent event = new BossBarNameEvent(value);
+    @ModifyVariable(method = "setName", at = @At("HEAD"), argsOnly = true, name = "name")
+    private Component setName(Component name) {
+        BossBarNameEvent event = new BossBarNameEvent(name);
         NiaEventBus.dispatch(event);
         return event.getTitle();
     }

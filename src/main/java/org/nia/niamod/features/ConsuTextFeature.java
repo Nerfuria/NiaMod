@@ -65,7 +65,7 @@ public class ConsuTextFeature extends Feature {
         }
         reloadersRegistered = true;
         ResourceLoader.get(PackType.CLIENT_RESOURCES)
-                .registerReloader(RELOADER_ID, (ResourceManagerReloadListener) ConsuTextFeature::reloadResources);
+                .registerReloadListener(RELOADER_ID, (ResourceManagerReloadListener) ConsuTextFeature::reloadResources);
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> reloadResources(client.getResourceManager()));
     }
 

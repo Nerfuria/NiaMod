@@ -24,12 +24,12 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsScissorSta
     private final Deque<ScreenRectangle> niamod$scissorAreas = new ArrayDeque<>();
 
     @Inject(method = "enableScissor", at = @At("TAIL"))
-    private void niamod$trackEnableScissor(int x1, int y1, int x2, int y2, CallbackInfo ci) {
+    private void niamod$trackEnableScissor(int x0, int y0, int x1, int y1, CallbackInfo ci) {
         ScreenRectangle requested = new ScreenRectangle(
-                x1,
-                y1,
-                Math.max(0, x2 - x1),
-                Math.max(0, y2 - y1)
+                x0,
+                y0,
+                Math.max(0, x1 - x0),
+                Math.max(0, y1 - y0)
         );
         ScreenRectangle current = niamod$scissorAreas.peekLast();
         ScreenRectangle next = current == null ? requested : current.intersection(requested);

@@ -11,7 +11,7 @@ public interface TextOverlay {
     void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter);
 
     default void drawCenteredText(GuiGraphicsExtractor drawContext, Minecraft client, String text, int x, int y, int color) {
-        drawContext.drawString(client.font, text, x - client.font.width(text) / 2, y - client.font.lineHeight / 2, color, true);
+        drawContext.text(client.font, text, x - client.font.width(text) / 2, y - client.font.lineHeight / 2, color, true);
     }
 
     default int getXOffset() {

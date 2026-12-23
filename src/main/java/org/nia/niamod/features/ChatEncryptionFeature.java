@@ -13,7 +13,6 @@ import org.nia.niamod.models.events.CommandSentEvent;
 
 import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
-import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
@@ -174,7 +173,7 @@ public class ChatEncryptionFeature extends Feature {
     public void modifyChat(ChatModifyEvent event) {
         Component text = event.getMessage();
         MutableComponent copy = Component.empty();
-        text.visit(
+        text.visitUnbounded(
                 (style, string) -> {
                     String decoded = decodeMessage(string);
                     if (!decoded.equals(string)) {

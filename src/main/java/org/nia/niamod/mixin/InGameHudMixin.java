@@ -22,10 +22,10 @@ public class InGameHudMixin {
             int x,
             int y,
             Player player,
-            ItemStack stack,
+            ItemStack itemStack,
             int seed,
             CallbackInfo ci
     ) {
-        NiaEventBus.dispatch(new SlotRenderEvent(graphics, stack, x, y));
+        NiaEventBus.dispatch(new SlotRenderEvent(graphics, itemStack, x, y));
     }
 }

@@ -36,7 +36,7 @@ public class OverlayManager {
         TEXT_OVERLAYS.add(overlay);
     }
 
-    private static void onHudRender(GuiGraphicsExtractor drawContext, DeltaTracker tickCounter) {
+    private static void onHudRender(GuiGraphicsExtractor drawContext) {
         if (Minecraft.getInstance().gui.screen() instanceof OverlayManagerScreen) {
             return;
         }
@@ -48,7 +48,7 @@ public class OverlayManager {
             drawContext.pose().translate(centreX, centreY);
             drawContext.pose().translate(overlay.getXOffset(), overlay.getYOffset());
             drawContext.pose().scale(overlay.getScale(), overlay.getScale());
-            overlay.onHudRender(drawContext, tickCounter);
+            overlay.onHudRender(drawContext, drawContext.deltaTracker());
             drawContext.pose().popMatrix();
         });
     }

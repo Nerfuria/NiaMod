@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ClientPacketListener.class, remap = false)
 public class ClientPacketListenerMixin {
     @WrapOperation(method = "handleSystemChat", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"))
-    public void wrap(ChatListener instance, Component component, boolean bl, Operation<Void> original) {
-        if (bl) {
-            original.call(instance, component, true);
+    public void wrap(ChatListener instance, Component message, boolean remote, Operation<Void> original) {
+        if (remote) {
+            original.call(instance, message, true);
             return;
         }
-        ChatModifyEvent event = new ChatModifyEvent(component);
+        ChatModifyEvent event = new ChatModifyEvent(message);
         NiaEventBus.dispatch(event);
         Component modified = event.getMessage();
         if (modified == null) return;

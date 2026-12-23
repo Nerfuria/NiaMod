@@ -18,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public class ChatScreenMixin {
     @Inject(method = "handleComponentClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/ChatScreen;defaultHandleGameClickEvent(Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;)V", shift = At.Shift.BEFORE), cancellable = true)
-    public void clicked(Style style, boolean bl, CallbackInfoReturnable<Boolean> cir, @Local ClickEvent clickEvent) {
-        if (clickEvent instanceof ExecuteRunnableClickEvent(Runnable run)) {
+    public void clicked(Style clicked, boolean allowInsertions, CallbackInfoReturnable<Boolean> cir, @Local(name = "event") ClickEvent event) {
+        if (event instanceof ExecuteRunnableClickEvent(Runnable run)) {
             run.run();
             cir.setReturnValue(true);
         }
@@ -32,9 +32,9 @@ public class ChatScreenMixin {
                     target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;sendCommand(Ljava/lang/String;)V"
             )
     )
-    private void handleChatInput(ClientPacketListener instance, String string, Operation<Void> original) {
+    private void handleChatInput(ClientPacketListener instance, String command, Operation<Void> original) {
         boolean[] canceled = {false};
-        CommandSentEvent event = new CommandSentEvent(string);
+        CommandSentEvent event = new CommandSentEvent(command);
         NiaEventBus.dispatch(event, ignored -> canceled[0] = true);
         if (!canceled[0]) {
             original.call(instance, event.getCommand());
