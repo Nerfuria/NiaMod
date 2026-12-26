@@ -8,15 +8,9 @@ public class ButtonSetting extends ConfigSetting<Runnable> {
     private final String buttonText;
 
     public ButtonSetting(String id, String title, String description, Runnable action, String buttonText) {
-        super(id, title, description, SettingKind.BUTTON, () -> action, a -> {
-        });
+        super(id, title, description, SettingKind.BUTTON, () -> action, _ -> {});
         this.action = action;
         this.buttonText = buttonText;
-    }
-
-    @Override
-    public Runnable get() {
-        return super.get();
     }
 
     @Override

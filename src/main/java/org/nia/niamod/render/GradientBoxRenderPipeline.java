@@ -86,7 +86,7 @@ public final class GradientBoxRenderPipeline {
         NiaEventBus.subscribe(this);
         LevelRenderEvents.BEFORE_RENDER_PASS.register(this::prepare);
         LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(this::draw);
-        LevelRenderEvents.AFTER_RENDER_PASS.register(context -> STAGED_BUFFER.endFrame());
+        LevelRenderEvents.AFTER_RENDER_PASS.register(_ -> STAGED_BUFFER.endFrame());
     }
 
     public static synchronized void addBox(AABB bounds, int color) {
@@ -235,7 +235,6 @@ public final class GradientBoxRenderPipeline {
                 renderPass,
                 FACE_PIPELINE,
                 faceDraw,
-                PrimitiveTopology.QUADS,
                 dynamicTransforms
         );
 
@@ -243,7 +242,6 @@ public final class GradientBoxRenderPipeline {
                 renderPass,
                 EDGE_PIPELINE,
                 edgeDraw,
-                PrimitiveTopology.LINES,
                 dynamicTransforms
         );
     }
@@ -253,7 +251,6 @@ public final class GradientBoxRenderPipeline {
             RenderPass renderPass,
             RenderPipeline pipeline,
             StagedVertexBuffer.Draw draw,
-            PrimitiveTopology topology,
             GpuBufferSlice dynamicTransforms) {
         StagedVertexBuffer.ExecuteInfo info = STAGED_BUFFER.getExecuteInfo(draw);
 
@@ -269,11 +266,7 @@ public final class GradientBoxRenderPipeline {
 
         renderPass.setVertexBuffer(0, info.vertexBuffer().slice());
 
-        // QUADS with sorting have their own index buffer.
-        // LINES use Minecraft's sequential index buffer.
-        var indexBuffer = info.indexBuffer() != null
-                ? info.indexBuffer()
-                : RenderSystem.getSequentialBuffer(topology).getBuffer(info.indexCount());
+        var indexBuffer = info.indexBuffer();
         renderPass.setIndexBuffer(indexBuffer, info.indexType());
 
         renderPass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);

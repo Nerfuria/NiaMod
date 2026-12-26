@@ -58,8 +58,8 @@ public class HandledScreenMixin {
         ConsuTextFeature.renderFloatingLabel(
                 graphics,
                 stack,
-                (int) graphics.mouseX() - 8,
-                (int) graphics.mouseY() - 8
+                graphics.mouseX() - 8,
+                graphics.mouseY() - 8
         );
     }
 }

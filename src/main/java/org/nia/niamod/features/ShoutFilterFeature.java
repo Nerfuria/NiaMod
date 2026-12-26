@@ -2,7 +2,6 @@ package org.nia.niamod.features;
 
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.type.RecipientType;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
@@ -20,7 +19,6 @@ import org.nia.niamod.models.events.ChatModifyEvent;
 import org.nia.niamod.models.events.ExecuteRunnableClickEvent;
 
 import java.util.List;
-import java.util.Optional;
 
 @SuppressWarnings("unused")
 public class ShoutFilterFeature extends Feature {
