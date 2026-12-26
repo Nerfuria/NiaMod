@@ -8,13 +8,15 @@
     "BossBarHudMixin",
     "ClientPacketListenerMixin",
     "MinecraftClientMixin",
-    "wynnextras.BankOverlayMixin"
+    "wynnextras.BankOverlayMixin",
+    "wynntils.TerritoryNetworkInvoker"
   ],
   "client": [
     "ChatComponentAccessor",
     "ChatScreenMixin",
     "ClientLoginNetworkHandlerMixin",
     "EditBoxAccessor",
+    "FirstPersonHandsAndItemsRendererMixin",
     "GameRendererAccessor",
     "GameRendererMixin",
     "GuiGraphicsExtractorAccessor",
@@ -22,7 +24,6 @@
     "GuiMixin",
     "GuiRendererMixin",
     "HandledScreenMixin",
-    "FirstPersonHandsAndItemsRendererMixin",
     "InGameHudMixin",
     "PlayerListHudAccessor",
     "wynntils.AbstractMapScreenAccessor",

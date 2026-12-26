@@ -34,7 +34,7 @@ public final class TerritoryRouteFlowFeature extends Feature {
             return;
         }
 
-        String territoryName = event.territoryPoi().getName();
+        String territoryName = event.territoryInfo().getName();
         Pair<List<String>, List<String>> routes = routeCache.computeIfAbsent(
                 territoryName,
                 TerritoryUtils::getResPaths

@@ -1,7 +1,6 @@
 package org.nia.niamod.render;
 
 import com.wynntils.core.components.Models;
-import com.wynntils.services.map.pois.TerritoryPoi;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
@@ -85,11 +84,11 @@ public final class TerritoryRouteRenderer {
             if (info == null) {
                 return List.of();
             }
-            TerritoryPoi poi = new TerritoryPoi(info);
-
+            int x = info.getCenterLocation().getX();
+            int z = info.getCenterLocation().getZ();
             mapPoints.add(new Vector2f(
-                    MapRenderer.getRenderX(poi, event.mapCenterX(), event.centerX(), event.zoomRenderScale()),
-                    MapRenderer.getRenderZ(poi, event.mapCenterZ(), event.centerZ(), event.zoomRenderScale())
+                    MapRenderer.getRenderX(x, event.mapCenterX(), event.centerX(), event.zoomRenderScale()),
+                    MapRenderer.getRenderZ(z, event.mapCenterZ(), event.centerZ(), event.zoomRenderScale())
             ));
         }
 

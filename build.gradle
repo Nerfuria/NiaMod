@@ -76,4 +76,5 @@ loom {
             property("devauth.configDir", project.rootDir.getAbsolutePath() + "/.devauth")
         }
     }
+    accessWidenerPath = file("src/main/resources/niamod.accesswidener")
 }

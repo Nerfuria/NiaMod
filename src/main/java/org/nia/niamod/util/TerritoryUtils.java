@@ -5,7 +5,6 @@ import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.GuildResourceValues;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
-import com.wynntils.services.map.pois.TerritoryPoi;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import lombok.experimental.UtilityClass;
@@ -98,22 +97,20 @@ public class TerritoryUtils {
     }
 
     public static Optional<String> getHQ(String guild) {
-        Collection<TerritoryPoi> territories = Models.Territory.getTerritoryPois();
-        for (TerritoryPoi terr : territories) {
-            TerritoryInfo info = terr.getTerritoryInfo();
+        Collection<TerritoryInfo> territories = Models.Territory.getApiTerritoryInfos();
+        for (TerritoryInfo info : territories) {
             if (!guild.equals(info.getGuild()))
                 continue;
             if (info.isHeadquarters())
-                return terr.getName().describeConstable();
+                return info.getName().describeConstable();
         }
         return Optional.empty();
     }
 
     public static int getTerrCount(String guild) {
         int cnt = 0;
-        Collection<TerritoryPoi> territories = Models.Territory.getTerritoryPois();
-        for (TerritoryPoi terr : territories) {
-            TerritoryInfo info = terr.getTerritoryInfo();
+        Collection<TerritoryInfo> territories = Models.Territory.getApiTerritoryInfos();
+        for (TerritoryInfo info : territories) {
             if (guild.equals(info.getGuild()))
                 cnt++;
         }
