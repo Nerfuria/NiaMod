@@ -3,6 +3,7 @@ package org.nia.niamod.features;
 import net.minecraft.world.InteractionHand;
 import org.joml.Matrix4f;
 import org.nia.niamod.config.NyahConfig;
+import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.eventbus.Subscribe;
 import org.nia.niamod.models.events.HeldItemRenderEvent;
 
@@ -10,7 +11,7 @@ import org.nia.niamod.models.events.HeldItemRenderEvent;
 public class ViewModelTransformationFeature extends Feature {
     @Override
     public void init() {
-
+        NiaEventBus.subscribe(this);
     }
 
     @Subscribe
