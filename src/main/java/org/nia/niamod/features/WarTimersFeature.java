@@ -5,89 +5,44 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.models.territories.TerritoryAttackTimer;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.utils.colors.CustomColor;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
-import org.nia.niamod.NiamodClient;
+import net.minecraft.world.phys.Vec3;
 import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.managers.KeybindManager;
 import org.nia.niamod.managers.SchedulerManager;
-import org.nia.niamod.models.records.NearbyTerritoryEntry;
-import org.nia.niamod.models.records.QueuedTerritoryEntry;
-import org.nia.niamod.models.records.Territory;
-import org.nia.niamod.models.records.TerritoryPalette;
 import org.nia.niamod.render.GradientBoxRenderPipeline;
-import org.nia.niamod.util.WynncraftAPI;
+import org.nia.niamod.util.TerritoryUtils;
 
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
 public class WarTimersFeature extends Feature {
     private static final int RENDER_MIN_Y = 0;
     private static final int RENDER_MAX_Y = 512;
-    private final Map<String, Territory> territories = new HashMap<>();
     private boolean showAll;
 
     @Override
     public void init() {
-        loadTerritoriesAsync();
         LevelRenderEvents.BEFORE_RENDER_PASS.register(this::prepare);
         KeybindManager.registerKeybinding(
                 "Show unqueued territories", InputConstants.UNKNOWN.getValue(), () -> showAll = !showAll);
         scheduleWarn();
     }
 
-    private void loadTerritoriesAsync() {
-        WynncraftAPI.territoryResponseAsync()
-                .whenComplete(
-                        (response, throwable) -> {
-                            if (throwable != null) {
-                                NiamodClient.LOGGER.warn("Failed to load territory data", throwable);
-                                return;
-                            }
-                            Minecraft.getInstance().execute(() -> replaceTerritories(response));
-                        });
-    }
-
-    private void replaceTerritories(
-            Map<String, org.nia.niamod.models.api.TerritoryResponse> response) {
-        territories.clear();
-        if (response == null || response.isEmpty()) {
-            return;
-        }
-        response.forEach(
-                (name, territoryResponse) -> {
-                    Territory territory = toTerritory(name, territoryResponse);
-                    if (territory != null) {
-                        territories.put(name, territory);
-                    }
-                });
-    }
-
-    private Territory toTerritory(String name, org.nia.niamod.models.api.TerritoryResponse response) {
-        if (name == null || response == null || response.location() == null) {
-            return null;
-        }
-        int[] start = response.location().start();
-        int[] end = response.location().end();
-        if (start == null || end == null || start.length < 2 || end.length < 2) {
-            return null;
-        }
-        int[] min = {Math.min(start[0], end[0]), Math.min(start[1], end[1])};
-        int[] max = {Math.max(start[0], end[0]) - 1, Math.max(start[1], end[1]) - 1};
-        return new Territory(name, toTerritoryCorner(min), toTerritoryCorner(max));
-    }
-
-    private BlockPos toTerritoryCorner(int[] location) {
-        return new BlockPos(location[0], RENDER_MIN_Y, location[1]);
+    @Override
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     private void scheduleWarn() {
@@ -131,11 +86,6 @@ public class WarTimersFeature extends Feature {
                 .withColor(0xFFEE6B6E);
     }
 
-    @Override
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
     private String timeFromNow(long end) {
         long diff = Math.max(0L, end - System.currentTimeMillis());
         int minutes = Math.toIntExact(diff / 60_000L);
@@ -143,18 +93,19 @@ public class WarTimersFeature extends Feature {
         return String.format("%02d:%02d", minutes, seconds);
     }
 
-    public void prepare(LevelTerrainRenderContext ctx) {
+    private void prepare(LevelTerrainRenderContext ctx) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || territories.isEmpty()) {
+        if (isDisabled() || player == null) {
             return;
         }
-        BlockPos playerPosition = player.blockPosition().atY(RENDER_MIN_Y);
-        List<TerritoryAttackTimer> upcomingTimers =
-                Models.GuildAttackTimer.getUpcomingTimers().toList();
+        Vec3 playerPosition = player.position();
+
+        List<TerritoryAttackTimer> upcomingTimers = Models.GuildAttackTimer.getAttackTimers();
         int maximumDistanceSquared = getMaximumDistanceSquared();
         TerritoryPalette queuedPalette = queuedPalette();
+
         collectQueuedTerritories(upcomingTimers, playerPosition, maximumDistanceSquared)
-                .forEach(entry -> prepareTerritory(entry.territory(), playerPosition, queuedPalette));
+                .forEach(territory -> prepareTerritory(territory, playerPosition, queuedPalette));
         if (showAll) {
             Set<String> queuedTerritoryNames =
                     upcomingTimers.stream()
@@ -162,19 +113,8 @@ public class WarTimersFeature extends Feature {
                             .collect(Collectors.toSet());
             TerritoryPalette unqueuedPalette = unqueuedPalette();
             collectUnqueuedTerritories(queuedTerritoryNames, playerPosition, maximumDistanceSquared)
-                    .forEach(
-                            entry -> prepareTerritory(entry.territory(), playerPosition, unqueuedPalette));
+                    .forEach(territory -> prepareTerritory(territory, playerPosition, unqueuedPalette));
         }
-    }
-
-    private TerritoryPalette queuedPalette() {
-        return new TerritoryPalette(
-                NyahConfig.getData().getColor(), NyahConfig.getData().getColorInside());
-    }
-
-    private TerritoryPalette unqueuedPalette() {
-        return new TerritoryPalette(
-                NyahConfig.getData().getNotQColor(), NyahConfig.getData().getNotQInsideColor());
     }
 
     private int getMaximumDistanceSquared() {
@@ -182,9 +122,17 @@ public class WarTimersFeature extends Feature {
         return maximumDistance * maximumDistance;
     }
 
-    private List<QueuedTerritoryEntry> collectQueuedTerritories(
+    private TerritoryPalette queuedPalette() {
+        return new TerritoryPalette(NyahConfig.getData().getColor(), NyahConfig.getData().getColorInside());
+    }
+
+    private TerritoryPalette unqueuedPalette() {
+        return new TerritoryPalette(NyahConfig.getData().getNotQColor(), NyahConfig.getData().getNotQInsideColor());
+    }
+
+    private List<TerritoryInfo> collectQueuedTerritories(
             List<TerritoryAttackTimer> upcomingTimers,
-            BlockPos playerPosition,
+            Vec3 playerPosition,
             int maximumDistanceSquared) {
         return upcomingTimers.stream()
                 .map(timer -> toQueuedTerritoryEntry(timer, playerPosition))
@@ -193,45 +141,54 @@ public class WarTimersFeature extends Feature {
                         Comparator.comparingLong(QueuedTerritoryEntry::timerEnd)
                                 .thenComparingInt(QueuedTerritoryEntry::distanceSquared))
                 .limit(NyahConfig.getData().getMaximumTerritories())
+                .map(QueuedTerritoryEntry::territory)
                 .toList();
     }
 
-    private QueuedTerritoryEntry toQueuedTerritoryEntry(
-            TerritoryAttackTimer timer, BlockPos playerPosition) {
-        Territory territory = territories.get(timer.territoryName());
+    private QueuedTerritoryEntry toQueuedTerritoryEntry(TerritoryAttackTimer timer, Vec3 playerPosition) {
+        TerritoryInfo territory = Models.Territory.getApiTerritoryInfo(timer.territoryName());
         if (territory == null) {
             return null;
         }
-        return new QueuedTerritoryEntry(
-                territory, territory.distanceSquaredTo(playerPosition), timer.timerEnd());
+        return new QueuedTerritoryEntry(territory, TerritoryUtils.territoryDistanceSqr(territory, playerPosition), timer.timerEnd());
     }
 
-    private List<NearbyTerritoryEntry> collectUnqueuedTerritories(
-            Set<String> queuedTerritoryNames, BlockPos playerPosition, int maximumDistanceSquared) {
-        return territories.values().stream()
-                .filter(territory -> !queuedTerritoryNames.contains(territory.name()))
-                .map(
-                        territory ->
-                                new NearbyTerritoryEntry(territory, territory.distanceSquaredTo(playerPosition)))
-                .filter(entry -> entry.distanceSquared() <= maximumDistanceSquared)
-                .sorted(Comparator.comparingInt(NearbyTerritoryEntry::distanceSquared))
+    private List<TerritoryInfo> collectUnqueuedTerritories(
+            Set<String> queuedTerritoryNames,
+            Vec3 playerPosition,
+            int maximumDistanceSquared) {
+        return Models.Territory.getApiTerritoryInfos().stream()
+                .filter(territory -> !queuedTerritoryNames.contains(territory.getName()))
+                .map(t -> new UnqueuedTerritoryEntry(t, TerritoryUtils.territoryDistanceSqr(t, playerPosition)))
+                .filter(e -> e.distanceSquared() <= maximumDistanceSquared)
+                .sorted(Comparator.comparingInt(UnqueuedTerritoryEntry::distanceSquared))
                 .limit(NyahConfig.getData().getMaximumTerritories())
+                .map(UnqueuedTerritoryEntry::territory)
                 .toList();
     }
 
     private void prepareTerritory(
-            Territory territory,
-            BlockPos playerPosition,
+            TerritoryInfo territory,
+            Vec3 playerPosition,
             TerritoryPalette palette) {
-        boolean inTerritory = territory.contains(playerPosition);
+        boolean inTerritory = TerritoryUtils.insideTerritory(territory, playerPosition);
         int color = palette.colorFor(inTerritory);
-        AABB box = AABB.encapsulatingFullBlocks(
-                territory.minCorner().atY(RENDER_MIN_Y),
-                territory.maxCorner().atY(RENDER_MAX_Y)
-        );
-        box = box.inflate(inTerritory? -0.001: 0.001);
-        GradientBoxRenderPipeline.addBox(
-                box,
-                color);
+        AABB box = new AABB(
+                territory.getStartX(), RENDER_MIN_Y, territory.getStartZ(),
+                territory.getEndX(), RENDER_MAX_Y, territory.getEndZ()
+        ).inflate(inTerritory ? -0.001 : 0.001);
+        GradientBoxRenderPipeline.addBox(box, color);
+    }
+
+    private record QueuedTerritoryEntry(TerritoryInfo territory, int distanceSquared, long timerEnd) {
+    }
+
+    private record UnqueuedTerritoryEntry(TerritoryInfo territory, int distanceSquared) {
+    }
+
+    private record TerritoryPalette(int defaultColor, int insideColor) {
+        public int colorFor(boolean inside) {
+            return inside ? insideColor : defaultColor;
+        }
     }
 }
