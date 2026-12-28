@@ -81,7 +81,9 @@ public class WarTimersFeature extends Feature {
         if (start == null || end == null || start.length < 2 || end.length < 2) {
             return null;
         }
-        return new Territory(name, toTerritoryCorner(start), toTerritoryCorner(end));
+        int[] min = {Math.min(start[0], end[0]), Math.min(start[1], end[1])};
+        int[] max = {Math.max(start[0], end[0]) - 1, Math.max(start[1], end[1]) - 1};
+        return new Territory(name, toTerritoryCorner(min), toTerritoryCorner(max));
     }
 
     private BlockPos toTerritoryCorner(int[] location) {
@@ -221,12 +223,15 @@ public class WarTimersFeature extends Feature {
             Territory territory,
             BlockPos playerPosition,
             TerritoryPalette palette) {
-        int color = palette.colorFor(territory.contains(playerPosition));
+        boolean inTerritory = territory.contains(playerPosition);
+        int color = palette.colorFor(inTerritory);
+        AABB box = AABB.encapsulatingFullBlocks(
+                territory.minCorner().atY(RENDER_MIN_Y),
+                territory.maxCorner().atY(RENDER_MAX_Y)
+        );
+        box = box.inflate(inTerritory? -0.001: 0.001);
         GradientBoxRenderPipeline.addBox(
-                AABB.of(BoundingBox.fromCorners(
-                        territory.minCorner().atY(RENDER_MIN_Y),
-                        territory.maxCorner().atY(RENDER_MAX_Y)
-                )),
+                box,
                 color);
     }
 }
