@@ -267,20 +267,11 @@ public class TerritoryUtils {
         if (startTerritoryName.equals(endTerritoryName))
             return List.of(startTerritoryName);
 
-        record Entry(String name, double cost, int distance) {
+        record Entry(String name, int cost) {
         }
-        Queue<Entry> queue;
-        if (cheapest)
-            queue = new PriorityQueue<>(
-                    Comparator.comparingDouble(Entry::cost)
-                            .thenComparingInt(Entry::distance)
-            );
-        else
-            queue = new PriorityQueue<>(
-                    Comparator.comparingInt(Entry::distance)
-            );
+        Queue<Entry> queue = new PriorityQueue<>(Comparator.comparingInt(Entry::cost));
         Map<String, String> parents = new HashMap<>();
-        queue.add(new Entry(startTerritoryName, 1.0, 0));
+        queue.add(new Entry(startTerritoryName, 0));
         parents.put(startTerritoryName, startTerritoryName);
 
         String startGuild = territoryInfo(startTerritoryName).getGuild();
@@ -293,8 +284,7 @@ public class TerritoryUtils {
         while (!queue.isEmpty() && !finished) {
             Entry next = queue.poll();
             String terrName = next.name();
-            double cost = next.cost();
-            int distance = next.distance();
+            int cost = next.cost();
 
             List<String> conns = TerritoryBaseManager.getTerritory(terrName).connections();
             for (String connName : conns) {
@@ -306,19 +296,19 @@ public class TerritoryUtils {
                     break;
                 }
 
-                double connCost = cost;
+                int connCost = cost + 1;
                 if (cheapest) {
                     TerritoryInfo connInfo = territoryInfo(connName);
                     String connGuild = connInfo.getGuild();
                     if (startGuild.equals(connGuild) || endGuild.equals(connGuild)) {
                         // No route tax.
                     } else if (useAllies && Models.Guild.isAllied(connGuild)) {
-                        connCost *= 1.05;
+                        connCost += 5 * 8192;
                     } else {
-                        connCost *= 1.7;
+                        connCost += 70 * 8192;
                     }
                 }
-                queue.add(new Entry(connName, connCost, distance + 1));
+                queue.add(new Entry(connName, connCost));
                 parents.put(connName, terrName);
             }
         }
