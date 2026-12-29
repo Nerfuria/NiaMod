@@ -5,24 +5,34 @@ import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.utils.type.CappedValue;
 import lombok.Getter;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.eventbus.Subscribe;
 import org.nia.niamod.managers.FeatureManager;
 import org.nia.niamod.managers.OverlayManager;
+import org.nia.niamod.mixin.wynntils.TerritoryModelAccessor;
 import org.nia.niamod.models.events.GuildMapResourcesUpdateEvent;
+import org.nia.niamod.models.listener.ResourceTickListener;
 import org.nia.niamod.overlays.ResourceTickOverlay;
 import org.nia.niamod.util.MathUtils;
 import org.nia.niamod.util.TerritoryUtils;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ResourceTickFeature extends Feature {
     private static final int RESOURCE_TICK_OFFSET_SECONDS = 2;
+
     @Getter
     private int currentMapTick = -1;
     private Instant lastResTick = null;
+    private Instant lastRealResTick = null;
     @Getter
     private ResourceTickOverlay resTickOverlay;
 
@@ -31,10 +41,33 @@ public class ResourceTickFeature extends Feature {
         NiaEventBus.subscribe(this);
         resTickOverlay = new ResourceTickOverlay(this::getSecondsUntilResTick);
         OverlayManager.registerOverlay(resTickOverlay);
+
+        ScreenEvents.AFTER_INIT.register(this::afterScreenInit);
+    }
+
+    private void afterScreenInit(Minecraft minecraft, Screen screen, int i, int i1) {
+        if (isDisabled() || !(screen instanceof AbstractContainerScreen<?> container))
+            return;
+
+        String title = container.getTitle().getString();
+        TerritoryModelAccessor territoryModelAccessor = (TerritoryModelAccessor) (Object) Models.Territory;
+        if (!territoryModelAccessor.getTerritoryInfoMap().containsKey(title))
+            return;
+
+        AbstractContainerMenu menu = container.getMenu();
+        ResourceTickListener resourceTickListener = new ResourceTickListener(menu.containerId);
+        NiaEventBus.subscribe(resourceTickListener);
+
+        ScreenEvents.remove(screen).register(removed -> {
+            NiaEventBus.unsubscribe(resourceTickListener);
+        });
     }
 
     @Subscribe
     public void onGuildMapResourcesUpdate(GuildMapResourcesUpdateEvent event) {
+        if (isDisabled())
+            return;
+
         Instant territoryLastTick = Instant.ofEpochMilli(FeatureManager.getTerritoryApiFeature().getTerritoryLastTick());
 
         currentMapTick = calcMapTick();
@@ -84,9 +117,19 @@ public class ResourceTickFeature extends Feature {
     }
 
     public int getSecondsUntilResTick() {
-        if (lastResTick == null)
+        Instant resTick;
+        if (lastRealResTick != null && Duration.between(lastRealResTick, Instant.now()).getSeconds() < 60 * 60 * 2)
+            resTick = lastRealResTick;
+        else if (lastResTick != null)
+            resTick = lastResTick;
+        else
             return -1;
-        int secondsSinceResTick = (int) java.time.Duration.between(lastResTick, Instant.now()).getSeconds();
+        int secondsSinceResTick = (int) Duration.between(resTick, Instant.now()).getSeconds();
         return 60 - (secondsSinceResTick % 60);
+    }
+
+    public void setLastRealResTick(int secondsUntilResTick) {
+        Instant now = Instant.now();
+        this.lastRealResTick = now.plusSeconds(secondsUntilResTick).minusSeconds(60);
     }
 }

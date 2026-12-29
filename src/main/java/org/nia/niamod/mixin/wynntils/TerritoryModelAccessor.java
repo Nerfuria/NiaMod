@@ -10,6 +10,9 @@ import java.util.Map;
 @Mixin(TerritoryModel.class)
 public interface TerritoryModelAccessor {
     @Accessor("territoryInfoMap")
+    Map<String, TerritoryInfo> getTerritoryInfoMap();
+
+    @Accessor("territoryInfoMap")
     void setTerritoryInfoMap(Map<String, TerritoryInfo> territoryInfoMap);
 
     @Accessor("lastGuildUpdate")
