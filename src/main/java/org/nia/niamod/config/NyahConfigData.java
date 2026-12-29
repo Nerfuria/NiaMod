@@ -59,6 +59,8 @@ public class NyahConfigData {
     private int colorInside = 0xFFFFFF;
     private int notQColor = 0xFFFFFF;
     private int notQInsideColor = 0xFFFFFF;
+    private float territoryBoxBloomStrength = 0.5f;
+    private int territoryBoxBloomRadius = 6;
     private int maximumDistance = 1000;
     private int maximumTerritories = 10;
     private int territoryWarningCount = 0;
@@ -149,6 +151,8 @@ public class NyahConfigData {
         colorInside &= 0xFFFFFF;
         notQColor &= 0xFFFFFF;
         notQInsideColor &= 0xFFFFFF;
+        territoryBoxBloomStrength = clamp(territoryBoxBloomStrength, 0.0f, 1.0f);
+        territoryBoxBloomRadius = clamp(territoryBoxBloomRadius, 1, 16);
         maximumDistance = clamp(maximumDistance, 50, 5000);
         maximumTerritories = clamp(maximumTerritories, 1, 30);
         territoryWarningCount = clamp(territoryWarningCount, 0, 10);
