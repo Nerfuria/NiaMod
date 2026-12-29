@@ -7,9 +7,13 @@ import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.models.territories.TerritoryAttackTimer;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.utils.colors.CustomColor;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,6 +27,7 @@ import org.nia.niamod.util.TerritoryUtils;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,10 +36,13 @@ public class WarTimersFeature extends Feature {
     private static final int RENDER_MIN_Y = 0;
     private static final int RENDER_MAX_Y = 512;
     private boolean showAll;
+    private List<TerritoryInfo> queuedTerritories = List.of();
+    private List<TerritoryInfo> unqueuedTerritories = List.of();
 
     @Override
     public void init() {
-        LevelRenderEvents.BEFORE_RENDER_PASS.register(this::prepare);
+        ClientTickEvents.END_LEVEL_TICK.register(this::onTick);
+        LevelExtractionEvents.END_EXTRACTION.register(this::prepare);
         KeybindManager.registerKeybinding(
                 "Show unqueued territories", InputConstants.UNKNOWN.getValue(), () -> showAll = !showAll);
         scheduleWarn();
@@ -93,7 +101,7 @@ public class WarTimersFeature extends Feature {
         return String.format("%02d:%02d", minutes, seconds);
     }
 
-    private void prepare(LevelTerrainRenderContext ctx) {
+    private void onTick(ClientLevel clientLevel) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (isDisabled() || player == null) {
             return;
@@ -102,32 +110,22 @@ public class WarTimersFeature extends Feature {
 
         List<TerritoryAttackTimer> upcomingTimers = Models.GuildAttackTimer.getAttackTimers();
         int maximumDistanceSquared = getMaximumDistanceSquared();
-        TerritoryPalette queuedPalette = queuedPalette();
 
-        collectQueuedTerritories(upcomingTimers, playerPosition, maximumDistanceSquared)
-                .forEach(territory -> prepareTerritory(territory, playerPosition, queuedPalette));
+        queuedTerritories = collectQueuedTerritories(upcomingTimers, playerPosition, maximumDistanceSquared);
         if (showAll) {
             Set<String> queuedTerritoryNames =
                     upcomingTimers.stream()
                             .map(TerritoryAttackTimer::territoryName)
                             .collect(Collectors.toSet());
-            TerritoryPalette unqueuedPalette = unqueuedPalette();
-            collectUnqueuedTerritories(queuedTerritoryNames, playerPosition, maximumDistanceSquared)
-                    .forEach(territory -> prepareTerritory(territory, playerPosition, unqueuedPalette));
+            unqueuedTerritories = collectUnqueuedTerritories(queuedTerritoryNames, playerPosition, maximumDistanceSquared);
+        } else {
+            unqueuedTerritories = List.of();
         }
     }
 
     private int getMaximumDistanceSquared() {
         int maximumDistance = NyahConfig.getData().getMaximumDistance();
         return maximumDistance * maximumDistance;
-    }
-
-    private TerritoryPalette queuedPalette() {
-        return new TerritoryPalette(NyahConfig.getData().getColor(), NyahConfig.getData().getColorInside());
-    }
-
-    private TerritoryPalette unqueuedPalette() {
-        return new TerritoryPalette(NyahConfig.getData().getNotQColor(), NyahConfig.getData().getNotQInsideColor());
     }
 
     private List<TerritoryInfo> collectQueuedTerritories(
@@ -165,6 +163,28 @@ public class WarTimersFeature extends Feature {
                 .limit(NyahConfig.getData().getMaximumTerritories())
                 .map(UnqueuedTerritoryEntry::territory)
                 .toList();
+    }
+
+    private void prepare(LevelExtractionContext ctx) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (isDisabled() || player == null) {
+            return;
+        }
+        Vec3 playerPosition = player.position();
+
+        TerritoryPalette queuedPalette = queuedPalette();
+        TerritoryPalette unqueuedPalette = unqueuedPalette();
+
+        queuedTerritories.forEach(territory -> prepareTerritory(territory, playerPosition, queuedPalette));
+        unqueuedTerritories.forEach(territory -> prepareTerritory(territory, playerPosition, unqueuedPalette));
+    }
+
+    private TerritoryPalette queuedPalette() {
+        return new TerritoryPalette(NyahConfig.getData().getColor(), NyahConfig.getData().getColorInside());
+    }
+
+    private TerritoryPalette unqueuedPalette() {
+        return new TerritoryPalette(NyahConfig.getData().getNotQColor(), NyahConfig.getData().getNotQInsideColor());
     }
 
     private void prepareTerritory(
