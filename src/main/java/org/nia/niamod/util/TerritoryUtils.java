@@ -8,6 +8,7 @@ import com.wynntils.models.territories.type.TerritoryUpgrade;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import lombok.experimental.UtilityClass;
+import net.minecraft.world.phys.Vec3;
 import org.nia.niamod.eventbus.NiaEventBus;
 import org.nia.niamod.eventbus.Subscribe;
 import org.nia.niamod.managers.FeatureManager;
@@ -334,6 +335,21 @@ public class TerritoryUtils {
         }
 
         return path.reversed();
+    }
+
+    public static int territoryDistanceSqr(TerritoryInfo territory, Vec3 position) {
+        int x = (territory.getStartX() + territory.getEndX()) / 2;
+        int z = (territory.getStartZ() + territory.getEndZ()) / 2;
+        int dx = (int) (position.x() - x);
+        int dz = (int) (position.z() - z);
+        return dx * dx + dz * dz;
+    }
+
+    public static boolean insideTerritory(TerritoryInfo territory, Vec3 position) {
+        return position.x() >= territory.getStartX()
+                && position.x() <= territory.getEndX()
+                && position.z() >= territory.getStartZ()
+                && position.z() <= territory.getEndZ();
     }
 
     private static class HQDistanceCache {
