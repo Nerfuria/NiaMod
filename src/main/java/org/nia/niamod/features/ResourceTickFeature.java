@@ -58,9 +58,7 @@ public class ResourceTickFeature extends Feature {
         ResourceTickListener resourceTickListener = new ResourceTickListener(menu.containerId);
         NiaEventBus.subscribe(resourceTickListener);
 
-        ScreenEvents.remove(screen).register(removed -> {
-            NiaEventBus.unsubscribe(resourceTickListener);
-        });
+        ScreenEvents.remove(screen).register(_ -> NiaEventBus.unsubscribe(resourceTickListener));
     }
 
     @Subscribe
