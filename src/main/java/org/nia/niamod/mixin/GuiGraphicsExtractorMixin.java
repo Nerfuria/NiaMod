@@ -45,7 +45,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsScissorSta
 
     @Inject(
             method = "item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;III)V",
-            at = @At("HEAD")
+            at = @At("TAIL")
     )
     private void niamod$onItem(
             @Nullable LivingEntity owner,
@@ -56,6 +56,9 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsScissorSta
             int seed,
             CallbackInfo ci
     ) {
+        if (itemStack.isEmpty())
+            return;
+
         NiaEventBus.dispatch(new SlotRenderEvent(
                 (GuiGraphicsExtractor) (Object) this,
                 itemStack,
