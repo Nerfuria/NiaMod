@@ -15,7 +15,7 @@ public class FeatureManager {
     @Getter
     private static ChatEncryptionFeature chatEncryptionFeature;
     @Getter
-    private static WarTimersFeature warTimersFeature;
+    private static TerritoryBordersFeature territoryBordersFeature;
     @Getter
     private static WarTowerEHPFeature warTowerEHPFeature;
     @Getter
@@ -40,7 +40,7 @@ public class FeatureManager {
     public static void init() {
         resTickFeature = new ResourceTickFeature();
         chatEncryptionFeature = new ChatEncryptionFeature();
-        warTimersFeature = new WarTimersFeature();
+        territoryBordersFeature = new TerritoryBordersFeature();
         warTowerEHPFeature = new WarTowerEHPFeature();
         consuTextFeature = new ConsuTextFeature();
         shoutFilterFeature = new ShoutFilterFeature();
@@ -55,7 +55,7 @@ public class FeatureManager {
         for (Feature feature : List.of(
                 resTickFeature,
                 chatEncryptionFeature,
-                warTimersFeature,
+                territoryBordersFeature,
                 warTowerEHPFeature,
                 consuTextFeature,
                 shoutFilterFeature,

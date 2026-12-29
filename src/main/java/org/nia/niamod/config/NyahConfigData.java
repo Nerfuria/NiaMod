@@ -32,7 +32,7 @@ public class NyahConfigData {
 
     private boolean resourceTickOverlayEnabled = false;
     private boolean chatEncryptionFeatureEnabled = true;
-    private boolean warTimersFeatureEnabled = true;
+    private boolean territoryBordersFeatureEnabled = true;
     private boolean warTowerEhpFeatureEnabled = false;
     private boolean consuTextFeatureEnabled = true;
     private boolean shoutFilterFeatureEnabled = false;

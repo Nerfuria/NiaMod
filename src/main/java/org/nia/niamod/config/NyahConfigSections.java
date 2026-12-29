@@ -173,8 +173,8 @@ final class NyahConfigSections {
                 "Territory Boxes",
                 "Draws upcoming attack territories directly in-world.",
                 category,
-                NyahConfigData::isWarTimersFeatureEnabled,
-                NyahConfigData::setWarTimersFeatureEnabled,
+                NyahConfigData::isTerritoryBordersFeatureEnabled,
+                NyahConfigData::setTerritoryBordersFeatureEnabled,
                 List.of(
                         color("territory_color", "Box Color", "Color used for queued territory outlines.", NyahConfigData::getColor, NyahConfigData::setColor),
                         color("territory_color_inside", "Inside Box Color", "Color used for queued territory outlines that you are inside.", NyahConfigData::getColorInside, NyahConfigData::setColorInside),

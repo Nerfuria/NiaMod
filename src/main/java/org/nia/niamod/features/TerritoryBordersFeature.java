@@ -10,8 +10,6 @@ import com.wynntils.utils.colors.CustomColor;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,12 +25,11 @@ import org.nia.niamod.util.TerritoryUtils;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
-public class WarTimersFeature extends Feature {
+public class TerritoryBordersFeature extends Feature {
     private static final int RENDER_MIN_Y = 0;
     private static final int RENDER_MAX_Y = 512;
     private boolean showAll;

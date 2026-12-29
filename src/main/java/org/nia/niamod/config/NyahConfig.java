@@ -87,7 +87,7 @@ public class NyahConfig {
     public static void applyFeatureStates() {
         NyahConfigData config = getData();
         applyEnabledState(FeatureManager.getChatEncryptionFeature(), config.isChatEncryptionFeatureEnabled());
-        applyEnabledState(FeatureManager.getWarTimersFeature(), config.isWarTimersFeatureEnabled());
+        applyEnabledState(FeatureManager.getTerritoryBordersFeature(), config.isTerritoryBordersFeatureEnabled());
         applyEnabledState(FeatureManager.getWarTowerEHPFeature(), config.isWarTowerEhpFeatureEnabled());
         applyEnabledState(FeatureManager.getConsuTextFeature(), config.isConsuTextFeatureEnabled());
         applyEnabledState(FeatureManager.getShoutFilterFeature(), config.isShoutFilterFeatureEnabled());
