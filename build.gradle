@@ -35,7 +35,7 @@ dependencies {
 
 processResources {
     inputs.property "version", project.version
-    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "supported_minecraft", project.supported_minecraft
     inputs.property "loader_version", project.loader_version
     inputs.property "wynntils_version", project.wynntils_version
 
@@ -43,7 +43,7 @@ processResources {
 
     filesMatching("fabric.mod.json") {
         expand "version": project.version,
-                "minecraft_version": project.minecraft_version,
+                "supported_minecraft": project.supported_minecraft,
                 "loader_version": project.loader_version,
                 "wynntils_version": project.wynntils_version
     }
