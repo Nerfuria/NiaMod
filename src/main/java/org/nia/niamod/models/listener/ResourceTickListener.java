@@ -1,5 +1,6 @@
 package org.nia.niamod.models.listener;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,7 @@ import java.util.regex.Pattern;
 public class ResourceTickListener {
     private static final int RESOURCES_ITEM_SLOT = 14;
     private static final Pattern RESOURCE_TICK_PATTERN =
-            Pattern.compile("^Resources move every 60s \\((\\d+)s\\)$");
+            Pattern.compile("^§7Resources move every 60s §8\\((\\d+)s\\)$");
     private final int containerId;
 
     public ResourceTickListener(int containerId) {
@@ -28,16 +29,19 @@ public class ResourceTickListener {
             return;
 
         int slotIndex = event.slot();
+
         ItemStack itemStack = event.itemStack();
 
         if (slotIndex != RESOURCES_ITEM_SLOT) {
             return;
         }
+
         if (!itemStack.is(Items.BREAD))
             return;
 
+
         Component customName = itemStack.get(DataComponents.CUSTOM_NAME);
-        if (customName == null || !customName.getString().equals("Resources"))
+        if (customName == null || !customName.getString().equals("§a§lResources"))
             return;
 
         ItemLore lore = itemStack.get(DataComponents.LORE);
@@ -46,8 +50,10 @@ public class ResourceTickListener {
 
         for (Component line : lore.lines()) {
             Matcher matcher = RESOURCE_TICK_PATTERN.matcher(line.getString());
-            if (matcher.matches())
-                FeatureManager.getResTickFeature().setLastRealResTick(Integer.parseInt(matcher.group(1)));
+            if (matcher.matches()) {
+                int s = Integer.parseInt(matcher.group(1));
+                FeatureManager.getResTickFeature().setLastRealResTick(s);
+            }
         }
     }
 }

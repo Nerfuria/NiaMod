@@ -20,7 +20,6 @@
   "mixins": [
     "niamod.mixins.json"
   ],
-  "accessWidener": "niamod.accesswidener",
   "depends": {
     "fabricloader": ">=${loader_version}",
     "wynntils": ">=${wynntils_version}",
