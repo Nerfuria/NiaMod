@@ -26,7 +26,7 @@ public final class TerritoryRouteFlowFeature extends Feature {
     }
 
     @Subscribe
-    public void renderRoutes(HoveredTerritoryInfoRenderEvent event) {
+    private void renderRoutes(HoveredTerritoryInfoRenderEvent event) {
         NyahConfigData config = NyahConfig.getData();
         boolean headquartersToTerritoryEnabled = config.isHqToTerritoryRouteEnabled();
         boolean territoryToHeadquartersEnabled = config.isTerritoryToHqRouteEnabled();
@@ -52,7 +52,7 @@ public final class TerritoryRouteFlowFeature extends Feature {
     }
 
     @Subscribe
-    public void onGuildMapUpdate(GuildMapUpdateEvent event) {
+    private void onGuildMapUpdate(GuildMapUpdateEvent event) {
         routeCache.clear();
     }
 

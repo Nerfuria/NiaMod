@@ -62,10 +62,7 @@ public class ResourceTickFeature extends Feature {
     }
 
     @Subscribe
-    public void onGuildMapResourcesUpdate(GuildMapResourcesUpdateEvent event) {
-        if (isDisabled())
-            return;
-
+    private void onGuildMapResourcesUpdate(GuildMapResourcesUpdateEvent event) {
         Instant territoryLastTick = Instant.ofEpochMilli(FeatureManager.getTerritoryApiFeature().getTerritoryLastTick());
 
         currentMapTick = calcMapTick();

@@ -39,6 +39,10 @@ public class NyahConfigData {
     private boolean viewModelFeatureEnabled = false;
     private boolean radianceSyncEnabled = false;
     private boolean territoryRouteFlowFeatureEnabled = true;
+    private boolean defenseEstimatesFeatureEnabled = true;
+
+    private boolean defenseEstimatesShowDefenses = true;
+    private boolean defenseEstimatesShowQueueTime = true;
 
     private boolean hqToTerritoryRouteEnabled = true;
     private int hqToTerritoryLineColor = 0x1976FF;

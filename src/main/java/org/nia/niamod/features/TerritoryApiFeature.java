@@ -41,21 +41,19 @@ public class TerritoryApiFeature extends Feature {
     private long territoryLastTick = 0;
 
     @Subscribe
-    public void UpdateTerritories(WynntilsTerritoryApiUpdateEvent event) {
-        if (this.enabled) {
-            WebUtils.queryAPIAsyncH(NyahConfig.getData().getApiBase() + "guild/list/territory")
-                    .thenApplyAsync(this::parseTerritoryApi, Minecraft.getInstance())
-                    .exceptionallyAsync(ex -> {
-                        NiamodClient.LOGGER.error("Failed to fetch/parse territory API response", ex);
-                        territoryApiAvailable = false;
-                        errors++;
-                        if (errors >= 5) {
-                            this.enabled = false;
-                            NiamodClient.LOGGER.error("Too many exceptions in Territory Api Feature, disabling.");
-                        }
-                        return null;
-                    }, Minecraft.getInstance());
-        }
+    private void UpdateTerritories(WynntilsTerritoryApiUpdateEvent event) {
+        WebUtils.queryAPIAsyncH(NyahConfig.getData().getApiBase() + "guild/list/territory")
+                .thenApplyAsync(this::parseTerritoryApi, Minecraft.getInstance())
+                .exceptionallyAsync(ex -> {
+                    NiamodClient.LOGGER.error("Failed to fetch/parse territory API response", ex);
+                    territoryApiAvailable = false;
+                    errors++;
+                    if (errors >= 5) {
+                        this.enabled = false;
+                        NiamodClient.LOGGER.error("Too many exceptions in Territory Api Feature, disabling.");
+                    }
+                    return null;
+                }, Minecraft.getInstance());
     }
 
     private HttpResponse<String> parseTerritoryApi(HttpResponse<String> data) {

@@ -94,9 +94,10 @@ public class NyahConfig {
         applyEnabledState(FeatureManager.getViewModelTransformationFeature(), config.isViewModelFeatureEnabled());
         applyEnabledState(FeatureManager.getRadianceSyncFeature(), config.isRadianceSyncEnabled());
         applyEnabledState(FeatureManager.getTerritoryRouteFlowFeature(), config.isTerritoryRouteFlowFeatureEnabled());
+        applyEnabledState(FeatureManager.getDefenseEstimatesFeature(), config.isDefenseEstimatesFeatureEnabled());
     }
 
-    private static void applyEnabledState(Feature feature, boolean enabled) {
+    public static void applyEnabledState(Feature feature, boolean enabled) {
         if (feature != null) {
             feature.setEnabled(enabled);
         }

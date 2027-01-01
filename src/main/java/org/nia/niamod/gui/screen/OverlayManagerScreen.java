@@ -144,7 +144,7 @@ public class OverlayManagerScreen extends Screen {
 
     @Override
     public boolean mouseDragged(@NotNull MouseButtonEvent click, double deltaX, double deltaY) {
-        if (draggingOverlay == null || click.input() != 0) {
+        if (draggingOverlay == null || click.input() != InputConstants.MOUSE_BUTTON_LEFT) {
             return super.mouseDragged(click, deltaX, deltaY);
         }
 
@@ -171,7 +171,7 @@ public class OverlayManagerScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        if (click.input() == 0) {
+        if (click.input() == InputConstants.MOUSE_BUTTON_LEFT) {
             draggingOverlay = null;
             resizingMode = false;
         }

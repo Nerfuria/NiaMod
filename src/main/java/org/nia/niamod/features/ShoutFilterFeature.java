@@ -39,7 +39,7 @@ public class ShoutFilterFeature extends Feature {
     }
 
     @Subscribe
-    public void modifyChat(ChatModifyEvent event) {
+    private void modifyChat(ChatModifyEvent event) {
         Component component = event.getMessage();
 
         if (!NyahConfig.getData().isShoutFilterFeatureEnabled()) {

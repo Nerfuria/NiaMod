@@ -6,6 +6,8 @@ import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.features.*;
 
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @SuppressWarnings("unused")
 @UtilityClass
@@ -71,5 +73,20 @@ public class FeatureManager {
         }
 
         NyahConfig.onFeaturesInitialized();
+    }
+
+    public static Supplier<Boolean> featureEnabledGetter(Supplier<Feature> featureSupplier) {
+        return () -> {
+            Feature f = featureSupplier.get();
+            return f != null && f.isEnabled();
+        };
+    }
+
+    public static Consumer<Boolean> featureEnabledSetter(Supplier<Feature> featureSupplier) {
+        return enabled -> {
+            Feature f = featureSupplier.get();
+            if (f != null)
+                f.setEnabled(enabled);
+        };
     }
 }

@@ -12,26 +12,36 @@ import org.nia.niamod.util.McUtils;
 
 public class AutoStreamFeature extends Feature {
 
-    private long lastSeen;
-    private long lastStreamed;
+    private long streamCooldownStart;
+    private long commandCooldownStart;
     private boolean streamEnabled = false;
+    private static final int COMMAND_COOLDOWN = 1000;
 
     @Override
     public void init() {
         NiaEventBus.subscribe(this);
         ClientTickEvents.END_CLIENT_TICK.register(client ->
                 runSafe("onTick", () -> onTick(client)));
-        this.setEnabled(false);
+        this.enabled = false;
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        if (enabled)
+            this.enable();
+        else
+            this.disable();
     }
 
     public void enable() {
         var mc = Minecraft.getInstance();
         if (!streamEnabled && mc.getConnection() != null) {
             mc.getConnection().sendCommand("stream");
+            commandCooldownStart = System.currentTimeMillis();
             streamEnabled = true;
         }
-        this.setEnabled(true);
-        McUtils.logMessageToClient("Auto stream enabled!");
+        this.enabled = true;
+        McUtils.logMessageToClient("Auto stream enabled.");
     }
 
     public void disable() {
@@ -40,8 +50,8 @@ public class AutoStreamFeature extends Feature {
             connection.sendCommand("stream");
             streamEnabled = false;
         }
-        this.setEnabled(false);
-        McUtils.logMessageToClient("Auto stream disabled!");
+        this.enabled = false;
+        McUtils.logMessageToClient("Auto stream disabled.");
     }
 
     public void toggle() {
@@ -53,22 +63,22 @@ public class AutoStreamFeature extends Feature {
     }
 
     private void onTick(Minecraft mc) {
-        if (!Models.WorldState.onWorld()) {
-            lastStreamed = System.currentTimeMillis();
+        if (isDisabled())
+            return;
+
+        long currentTime = System.currentTimeMillis();
+        if (!Models.WorldState.onWorld() || (mc.getConnection() == null)) {
+            commandCooldownStart = currentTime;
             streamEnabled = false;
             return;
         }
-        if (isDisabled() || mc.getConnection() == null) {
-            return;
-        }
 
-        long currentTime = System.currentTimeMillis();
-        boolean isStreamCooldownOver = (currentTime - lastSeen) >= NyahConfig.getData().getStreamCooldown();
-        boolean isCommandCooldownOver = (currentTime - lastStreamed) >= 1000;
+        boolean isStreamCooldownOver = (currentTime - streamCooldownStart) >= NyahConfig.getData().getStreamCooldown();
+        boolean isCommandCooldownOver = (currentTime - commandCooldownStart) >= COMMAND_COOLDOWN;
 
         if (isStreamCooldownOver && isCommandCooldownOver) {
             mc.getConnection().sendCommand("stream");
-            lastStreamed = currentTime;
+            commandCooldownStart = currentTime;
             streamEnabled = true;
         }
     }
@@ -76,7 +86,7 @@ public class AutoStreamFeature extends Feature {
     @Subscribe
     private void onBossBar(BossBarNameEvent event) {
         if (event.getTitle().getString().contains("Streamer mode enabled")) {
-            lastSeen = System.currentTimeMillis();
+            streamCooldownStart = System.currentTimeMillis();
         }
     }
 

@@ -7,6 +7,7 @@ import org.nia.niamod.config.choices.SettingCategory;
 import org.nia.niamod.config.choices.ShoutReplacement;
 import org.nia.niamod.config.setting.*;
 import org.nia.niamod.features.ConsuTextFeature;
+import org.nia.niamod.features.Feature;
 import org.nia.niamod.gui.theme.FontOption;
 import org.nia.niamod.gui.theme.GuiTheme;
 import org.nia.niamod.gui.theme.ThemeOption;
@@ -44,6 +45,7 @@ final class NyahConfigSections {
         return categorySections(
                 SettingCategory.WAR,
                 NyahConfigSections::resourceTickSection,
+                NyahConfigSections::defenseEstimatesSection,
                 NyahConfigSections::territoryRouteFlowSection,
                 NyahConfigSections::territoryBoxesSection,
                 NyahConfigSections::consumableLabelsSection,
@@ -121,10 +123,11 @@ final class NyahConfigSections {
         return SettingSection.standard(
                 "auto_stream",
                 "Auto Stream",
-                "Automatically stream when you change worlds",
+                "Automatically stream when you change worlds (/niamod autostream).",
                 category,
-                null,
-                null,
+                // Don't save the autostream state in config
+                FeatureManager.featureEnabledGetter(FeatureManager::getAutoStreamFeature),
+                FeatureManager.featureEnabledSetter(FeatureManager::getAutoStreamFeature),
                 List.of(
                         integer("timeout", "Timeout", "Time to wait between stream boss bars before attempting to re-stream", 100, 10000, NyahConfigData::getStreamCooldown, NyahConfigData::setStreamCooldown)
                 )
@@ -163,6 +166,21 @@ final class NyahConfigSections {
                 List.of(
                         bool("enable_overlay", "Enable Overlay", "Enable the resource tick overlay.", NyahConfigData::isResourceTickOverlayEnabled, NyahConfigData::setResourceTickOverlayEnabled),
                         button("res_overlay", "Move Overlay", "Move the resource tick overlay", () -> OverlayManager.openConfig(List.of(FeatureManager.getResTickFeature().getResTickOverlay())), "Open Editor")
+                )
+        );
+    }
+
+    private static SettingSection defenseEstimatesSection(SettingCategory category) {
+        return featureSection(
+                "defense_estimates",
+                "Defense Estimates",
+                "Display estimated defenses of territories on the guild map.",
+                category,
+                NyahConfigData::isDefenseEstimatesFeatureEnabled,
+                NyahConfigData::setDefenseEstimatesFeatureEnabled,
+                List.of(
+                        bool("show_defenses", "Show defense estimates", "Shows predicted defenses and stats.", NyahConfigData::isDefenseEstimatesShowDefenses, NyahConfigData::setDefenseEstimatesShowDefenses),
+                        bool("show_queue_time", "Show queue time", "Shows fastest queue time.", NyahConfigData::isDefenseEstimatesShowQueueTime, NyahConfigData::setDefenseEstimatesShowQueueTime)
                 )
         );
     }

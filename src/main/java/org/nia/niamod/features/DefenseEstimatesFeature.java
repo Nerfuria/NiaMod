@@ -31,7 +31,7 @@ public class DefenseEstimatesFeature extends Feature {
     }
 
     @Subscribe
-    public void onGetTerritoryTooltip(GetTerritoryTooltipEvent event) {
+    private void onGetTerritoryTooltip(GetTerritoryTooltipEvent event) {
         for (String line : tooltipLines(event.territoryArea().getTerritoryInfo())) {
             event.lines().add(StyledText.fromString(line));
         }
@@ -55,7 +55,7 @@ public class DefenseEstimatesFeature extends Feature {
     }
 
     @Subscribe
-    public void onGuildMapResourcesUpdate(GuildMapResourcesUpdateEvent event) {
+    private void onGuildMapResourcesUpdate(GuildMapResourcesUpdateEvent event) {
         this.clearCache();
     }
 }

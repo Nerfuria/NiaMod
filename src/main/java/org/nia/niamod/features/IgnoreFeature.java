@@ -223,7 +223,7 @@ public class IgnoreFeature extends Feature {
     }
 
     @Subscribe
-    public void onChatMessage(ChatMessageReceivedEvent event) {
+    private void onChatMessage(ChatMessageReceivedEvent event) {
         if (event.message() != null) {
             addPlayerFromChatMessage(event.message().getString());
         }

@@ -777,7 +777,7 @@ public class ConfigScreen extends Screen {
             return true;
         }
 
-        if (btn == 0 && handleSidebarActionClick(mx, my, px, py)) {
+        if (btn == InputConstants.MOUSE_BUTTON_LEFT && handleSidebarActionClick(mx, my, px, py)) {
             return true;
         }
 
@@ -785,7 +785,7 @@ public class ConfigScreen extends Screen {
             return true;
         }
 
-        if (btn == 0 && startPanelDrag(mx, my, px, py)) {
+        if (btn == InputConstants.MOUSE_BUTTON_LEFT && startPanelDrag(mx, my, px, py)) {
             return true;
         }
 

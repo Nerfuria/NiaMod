@@ -7,6 +7,7 @@ import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import lombok.experimental.UtilityClass;
 import net.minecraft.ChatFormatting;
+import org.nia.niamod.config.NyahConfig;
 import org.nia.niamod.managers.TerritoryBaseManager;
 import org.nia.niamod.models.defense.DefenseEstimate;
 import org.nia.niamod.models.defense.EmeraldProductionUpgrade;
@@ -257,7 +258,7 @@ public class DefenseEstimateUtils {
     public static List<String> tooltipLines(String territoryName, DefenseEstimate estimate) {
         List<String> lines = new ArrayList<>();
 
-        if (estimate != DefenseEstimate.EMPTY) {
+        if (estimate != DefenseEstimate.EMPTY && NyahConfig.getData().isDefenseEstimatesShowDefenses()) {
             Map<TerritoryUpgrade, Integer> defenses = estimate.defenses();
 
             lines.add("");
@@ -278,10 +279,15 @@ public class DefenseEstimateUtils {
             lines.addAll(estimate.stats());
         }
 
-        int queueTime = TerritoryUtils.getQueueTime(territoryName);
-        lines.add("");
-        lines.add(ChatFormatting.GOLD + "Queue Time (Fastest)");
-        lines.add(ChatFormatting.GRAY + Integer.toString(queueTime) + " min");
+        if (NyahConfig.getData().isDefenseEstimatesShowQueueTime()) {
+            int queueTime = TerritoryUtils.getQueueTime(territoryName);
+            lines.add("");
+            lines.add(ChatFormatting.GOLD + "Queue Time (Fastest)");
+            lines.add(ChatFormatting.GRAY + Integer.toString(queueTime) + " min");
+        }
+
+        if (!lines.isEmpty())
+            lines.add("");
 
         return lines;
     }

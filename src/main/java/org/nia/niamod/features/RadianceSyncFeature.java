@@ -34,7 +34,7 @@ public class RadianceSyncFeature extends Feature {
     }
 
     @Subscribe
-    public void onChatMessage(ChatMessageReceivedEvent event) {
+    private void onChatMessage(ChatMessageReceivedEvent event) {
         if (event.message() != null) {
             warStateTracker.handleMessage(event.message().getString());
         }

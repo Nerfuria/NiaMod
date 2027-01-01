@@ -468,11 +468,9 @@ public class ConsuTextFeature extends Feature {
     }
 
     @Subscribe
-    public void renderText(SlotRenderEvent event) {
-        if (NyahConfig.getData().isConsuTextFeatureEnabled()) {
-            updateConsumableMetadata(event.stack());
-            renderLabel(event.context(), event.stack(), event.slotX(), event.slotY());
-        }
+    private void renderText(SlotRenderEvent event) {
+        updateConsumableMetadata(event.stack());
+        renderLabel(event.context(), event.stack(), event.slotX(), event.slotY());
     }
 
     private record DetectedConsumable(ConsumableType type, StatLabel label, String text) {

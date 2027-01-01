@@ -142,7 +142,7 @@ public class ChatEncryptionFeature extends Feature {
         }
     }
 
-    public String processMessage(String message) {
+    private String processMessage(String message) {
         String prefix = NyahConfig.getData().getEncryptionPrefix();
         int idx = message.indexOf(prefix);
         if (idx == -1) {
@@ -152,11 +152,11 @@ public class ChatEncryptionFeature extends Feature {
     }
 
     @Subscribe
-    public void commandSentEvent(CommandSentEvent event) {
+    private void commandSentEvent(CommandSentEvent event) {
         event.setCommand(processMessage(event.command()));
     }
 
-    public String decodeMessage(String message) {
+    private String decodeMessage(String message) {
         int start = message.indexOf(MSG_START);
         int end = message.indexOf(MSG_END);
         if (start == -1 || end == -1) {
@@ -170,7 +170,7 @@ public class ChatEncryptionFeature extends Feature {
     }
 
     @Subscribe
-    public void modifyChat(ChatModifyEvent event) {
+    private void modifyChat(ChatModifyEvent event) {
         Component text = event.getMessage();
         MutableComponent copy = Component.empty();
         text.visitUnbounded(
